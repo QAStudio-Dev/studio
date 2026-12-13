@@ -38,6 +38,30 @@
 	// Get projectId from URL (reactively)
 	let projectId = $derived($page.params.projectId);
 
+	let runActionsOpen = $state(!true);
+	let runActionsEl: HTMLDetailsElement | null = $state(null);
+
+	$effect(() => {
+		if (!runActionsOpen) return;
+		function onPointerDown(event: PointerEvent) {
+			const target = event.target as Node | null;
+			if (target && runActionsEl && !runActionsEl.contains(target)) {
+				runActionsOpen = !true;
+			}
+		}
+		function onKeyDown(event: KeyboardEvent) {
+			if (event.key === 'Escape') {
+				runActionsOpen = !true;
+			}
+		}
+		document.addEventListener('pointerdown', onPointerDown);
+		document.addEventListener('keydown', onKeyDown);
+		return () => {
+			document.removeEventListener('pointerdown', onPointerDown);
+			document.removeEventListener('keydown', onKeyDown);
+		};
+	});
+
 	// State
 	let testResults = $state<any[]>([]);
 	let loading = $state(true);
@@ -563,9 +587,9 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 						<Edit2 class="h-4 w-4" />
 						Edit
 					</button>
-					<details class="relative">
+					<details class="relative" bind:this={runActionsEl} bind:open={runActionsOpen}>
 						<summary
-							class="btn cursor-pointer list-none preset-outlined-surface-500 btn-sm [&::-webkit-details-marker]:hidden"
+							class="btn min-h-11 min-w-11 cursor-pointer list-none items-center justify-center preset-outlined-surface-500 btn-sm [&::-webkit-details-marker]:hidden"
 							title="More actions"
 							aria-label="More actions"
 						>
@@ -575,8 +599,11 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 							class="absolute right-0 z-20 mt-1 w-44 rounded-container border border-surface-200-800 bg-surface-100-900 p-1 shadow-xl"
 						>
 							<button
-								class="flex w-full items-center gap-2 rounded-base px-3 py-2 text-left text-sm text-error-600-400 transition-colors hover:bg-surface-200-800"
-								onclick={() => (showDeleteConfirm = true)}
+								class="flex min-h-11 w-full items-center gap-2 rounded-base px-3 py-2 text-left text-sm text-error-600-400 transition-colors hover:bg-surface-200-800"
+								onclick={() => {
+									runActionsOpen = !true;
+									showDeleteConfirm = true;
+								}}
 							>
 								<Trash2 class="h-4 w-4" />
 								Delete run

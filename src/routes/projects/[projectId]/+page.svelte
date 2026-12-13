@@ -20,6 +20,30 @@
 	let { data } = $props();
 	let { project, stats, recentRuns } = $derived(data);
 
+	let projectActionsOpen = $state(!true);
+	let projectActionsEl: HTMLDetailsElement | null = $state(null);
+
+	$effect(() => {
+		if (!projectActionsOpen) return;
+		function onPointerDown(event: PointerEvent) {
+			const target = event.target as Node | null;
+			if (target && projectActionsEl && !projectActionsEl.contains(target)) {
+				projectActionsOpen = !true;
+			}
+		}
+		function onKeyDown(event: KeyboardEvent) {
+			if (event.key === 'Escape') {
+				projectActionsOpen = !true;
+			}
+		}
+		document.addEventListener('pointerdown', onPointerDown);
+		document.addEventListener('keydown', onKeyDown);
+		return () => {
+			document.removeEventListener('pointerdown', onPointerDown);
+			document.removeEventListener('keydown', onKeyDown);
+		};
+	});
+
 	// Edit modal state
 	let showEditModal = $state(false);
 	let editName = $state(project.name);
@@ -120,6 +144,7 @@
 	}
 
 	function openDeleteModal() {
+		projectActionsOpen = !true;
 		deleteConfirmation = '';
 		deleteError = '';
 		showDeleteModal = true;
@@ -191,9 +216,13 @@
 					<Edit class="h-4 w-4" />
 					Edit
 				</button>
-				<details class="relative">
+				<details
+					class="relative"
+					bind:this={projectActionsEl}
+					bind:open={projectActionsOpen}
+				>
 					<summary
-						class="btn flex cursor-pointer list-none items-center gap-2 preset-outlined-surface-500 [&::-webkit-details-marker]:hidden"
+						class="btn flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center gap-2 preset-outlined-surface-500 [&::-webkit-details-marker]:hidden"
 						title="More actions"
 						aria-label="More actions"
 						data-testid="project-more-actions"
@@ -205,7 +234,7 @@
 					>
 						<button
 							onclick={openDeleteModal}
-							class="flex w-full items-center gap-2 rounded-base px-3 py-2 text-left text-sm text-error-600-400 transition-colors hover:bg-surface-200-800"
+							class="flex min-h-11 w-full items-center gap-2 rounded-base px-3 py-2 text-left text-sm text-error-600-400 transition-colors hover:bg-surface-200-800"
 							data-testid="delete-project-button"
 						>
 							<Trash2 class="h-4 w-4" />

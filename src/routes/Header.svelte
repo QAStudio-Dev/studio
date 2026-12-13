@@ -397,7 +397,7 @@
 								<a
 									href="/dashboard"
 									onclick={() => closePopoverMenu(userMenuPopover)}
-									class="flex items-center gap-2 rounded-base px-3 py-2 transition-colors hover:bg-surface-200-800"
+									class="flex min-h-11 items-center gap-2 rounded-base px-3 py-2 transition-colors hover:bg-surface-200-800"
 								>
 									<LayoutDashboard class="h-4 w-4" />
 									<span>Dashboard</span>
@@ -405,7 +405,7 @@
 								<a
 									href="/settings"
 									onclick={() => closePopoverMenu(userMenuPopover)}
-									class="flex items-center gap-2 rounded-base px-3 py-2 transition-colors hover:bg-surface-200-800"
+									class="flex min-h-11 items-center gap-2 rounded-base px-3 py-2 transition-colors hover:bg-surface-200-800"
 								>
 									<Settings class="h-4 w-4" />
 									<span>Settings</span>
@@ -496,7 +496,7 @@
 						<a
 							href="/dashboard"
 							onclick={closeMobileMenu}
-							class="rounded-base px-4 py-2 transition-colors {isActive(
+							class="flex min-h-11 items-center rounded-base px-4 py-2 transition-colors {isActive(
 								'/dashboard',
 								'exact'
 							)
