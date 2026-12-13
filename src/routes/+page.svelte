@@ -156,7 +156,7 @@
 		<div class="mx-auto max-w-4xl text-center 2xl:max-w-3xl">
 			<!-- Badge with Animation -->
 			<div
-				class="mb-8 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 py-2 backdrop-blur-sm transition-all hover:bg-white/25 {mounted
+				class="mb-8 inline-flex items-center gap-2 rounded-full border border-white/40 bg-black/25 px-4 py-2 backdrop-blur-sm transition-all hover:bg-black/35 {mounted
 					? 'animate-fade-in-down'
 					: 'opacity-0'}"
 			>
