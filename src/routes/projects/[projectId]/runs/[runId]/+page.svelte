@@ -23,7 +23,8 @@
 		TrendingUp,
 		Bug,
 		Edit2,
-		Trash2
+		Trash2,
+		MoreVertical
 	} from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { goto, invalidateAll } from '$app/navigation';
@@ -553,7 +554,7 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 
 			<div class="ml-4 flex flex-col items-end gap-3">
 				<!-- Actions -->
-				<div class="flex gap-2">
+				<div class="flex items-center gap-2">
 					<button
 						class="btn preset-outlined-surface-500 btn-sm"
 						onclick={openEditModal}
@@ -562,14 +563,26 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 						<Edit2 class="h-4 w-4" />
 						Edit
 					</button>
-					<button
-						class="btn preset-outlined-error-500 btn-sm"
-						onclick={() => (showDeleteConfirm = true)}
-						title="Delete test run"
-					>
-						<Trash2 class="h-4 w-4" />
-						Delete
-					</button>
+					<details class="relative">
+						<summary
+							class="btn cursor-pointer list-none preset-outlined-surface-500 btn-sm [&::-webkit-details-marker]:hidden"
+							title="More actions"
+							aria-label="More actions"
+						>
+							<MoreVertical class="h-4 w-4" />
+						</summary>
+						<div
+							class="absolute right-0 z-20 mt-1 w-44 rounded-container border border-surface-200-800 bg-surface-100-900 p-1 shadow-xl"
+						>
+							<button
+								class="flex w-full items-center gap-2 rounded-base px-3 py-2 text-left text-sm text-error-600-400 transition-colors hover:bg-surface-200-800"
+								onclick={() => (showDeleteConfirm = true)}
+							>
+								<Trash2 class="h-4 w-4" />
+								Delete run
+							</button>
+						</div>
+					</details>
 				</div>
 
 				<!-- Pass Rate -->
@@ -791,7 +804,13 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 
 		<!-- Results Summary -->
 		<div class="flex items-center gap-4 text-sm text-surface-600-400">
-			<span>Showing {testResults.length} of {total} results</span>
+			<span>
+				{#if loading}
+					Loading results…
+				{:else}
+					Showing {testResults.length} of {total} results
+				{/if}
+			</span>
 			{#if search || selectedStatus || selectedPriority || selectedType}
 				<button
 					class="text-primary-500 hover:underline"

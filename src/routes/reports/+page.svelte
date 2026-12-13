@@ -14,6 +14,11 @@
 	} from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
+	import {
+		selectedProject,
+		setSelectedProject,
+		type SelectedProject
+	} from '$lib/stores/projectStore';
 
 	// Type definitions for analytics data
 	interface TestStats {
@@ -75,6 +80,25 @@
 	// Project list from page data
 	let projects = $derived(data.projects || []);
 
+	function resolveInitialProjectId(): string | null {
+		if (projects.length === 0) return null;
+
+		const stored = $selectedProject;
+		if (stored && projects.some((p: SelectedProject) => p.id === stored.id)) {
+			return stored.id;
+		}
+
+		return projects[0].id;
+	}
+
+	function syncProjectSelection(projectId: string | null) {
+		if (!projectId) return;
+		const project = projects.find((p: SelectedProject) => p.id === projectId);
+		if (project) {
+			setSelectedProject(project);
+		}
+	}
+
 	async function fetchAnalytics() {
 		if (!selectedProjectId) return;
 
@@ -98,10 +122,16 @@
 		}
 	}
 
+	function handleProjectChange() {
+		syncProjectSelection(selectedProjectId);
+		fetchAnalytics();
+	}
+
 	onMount(() => {
-		// Auto-select first project if available
-		if (projects.length > 0) {
-			selectedProjectId = projects[0].id;
+		const initialId = resolveInitialProjectId();
+		if (initialId) {
+			selectedProjectId = initialId;
+			syncProjectSelection(initialId);
 			fetchAnalytics();
 		} else {
 			loading = false;
@@ -180,7 +210,7 @@
 					<select
 						id="project-select"
 						bind:value={selectedProjectId}
-						onchange={() => fetchAnalytics()}
+						onchange={handleProjectChange}
 						class="select"
 					>
 						{#each projects as project}

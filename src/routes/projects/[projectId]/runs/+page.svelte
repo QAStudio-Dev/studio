@@ -2,7 +2,6 @@
 	import {
 		Play,
 		Search,
-		Filter,
 		CheckCircle2,
 		XCircle,
 		Circle,
@@ -13,7 +12,6 @@
 		Loader2
 	} from '@lucide/svelte';
 	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
 	import { page as pageStore } from '$app/stores';
 
 	// Get projectId from URL (reactively)
@@ -105,11 +103,6 @@
 			page = 1;
 			fetchTestRuns();
 		}, 300);
-	}
-
-	// Navigate to test run detail
-	function viewTestRun(runId: string) {
-		goto(`/projects/${projectId}/runs/${runId}`);
 	}
 
 	// Pagination
@@ -222,7 +215,13 @@
 			class="flex items-center gap-4 text-sm text-surface-600-400"
 			data-testid="filter-stats"
 		>
-			<span data-testid="results-count">Showing {testRuns.length} of {total} test runs</span>
+			<span data-testid="results-count">
+				{#if loading}
+					Loading test runs…
+				{:else}
+					Showing {testRuns.length} of {total} test runs
+				{/if}
+			</span>
 			{#if search || selectedProject || selectedStatus}
 				<button
 					class="text-primary-500 hover:underline"
@@ -263,13 +262,15 @@
 	{:else}
 		<div class="space-y-4" data-testid="runs-list">
 			{#each testRuns as testRun (testRun.id)}
-				<button
+				<a
+					href={`/projects/${projectId}/runs/${testRun.id}`}
 					class="block w-full card p-6 text-left transition-all hover:border-primary-500 hover:shadow-lg"
-					onclick={() => viewTestRun(testRun.id)}
 					data-testid="run-item"
 					data-run-id={testRun.id}
 				>
-					<div class="mb-4 flex items-start justify-between">
+					<div
+						class="mb-4 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
+					>
 						<div class="flex-1">
 							<div class="mb-2 flex items-center gap-3">
 								<h3 class="text-xl font-bold" data-testid="run-name">
@@ -316,7 +317,10 @@
 
 						<!-- Pass Rate -->
 						{#if testRun.stats.total > 0}
-							<div class="ml-4 text-center" data-testid="run-pass-rate">
+							<div
+								class="text-left sm:ml-4 sm:text-center"
+								data-testid="run-pass-rate"
+							>
 								<div
 									class="mb-1 text-3xl font-bold text-primary-500"
 									data-testid="pass-rate-value"
@@ -330,7 +334,7 @@
 
 					<!-- Test Results Stats -->
 					<div
-						class="mb-4 flex items-center gap-6 border-t border-surface-200-800 pt-4"
+						class="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-surface-200-800 pt-4"
 						data-testid="run-stats"
 					>
 						<div class="flex items-center gap-2">
@@ -361,7 +365,7 @@
 							>
 							<span class="text-sm text-surface-600-400">Skipped</span>
 						</div>
-						<div class="ml-auto flex items-center gap-2">
+						<div class="flex items-center gap-2 sm:ml-auto">
 							<span class="text-sm text-surface-600-400">Total:</span>
 							<span class="font-semibold" data-testid="run-total-count"
 								>{testRun.stats.total}</span
@@ -392,7 +396,7 @@
 							>
 						{/if}
 					</div>
-				</button>
+				</a>
 			{/each}
 		</div>
 
