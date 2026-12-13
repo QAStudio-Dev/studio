@@ -56,7 +56,8 @@
 				selectedProjectId = urlProjectId;
 				setSelectedProject(project);
 			}
-		} else if (!selectedProjectId) {
+		} else {
+			// Off project URLs, follow the shared store (e.g. Reports project change)
 			const stored = $selectedProject;
 			const storedProjectExists = stored && projectList.some((p) => p.id === stored.id);
 
@@ -64,9 +65,14 @@
 				if (selectedProjectId !== stored.id) {
 					selectedProjectId = stored.id;
 				}
-			} else if (stored) {
-				// Stored project was deleted or is no longer accessible
-				clearSelectedProject();
+			} else {
+				if (stored) {
+					// Stored project was deleted or is no longer accessible
+					clearSelectedProject();
+				}
+				if (selectedProjectId !== null) {
+					selectedProjectId = null;
+				}
 			}
 		}
 	});

@@ -130,8 +130,13 @@
 	onMount(() => {
 		const initialId = resolveInitialProjectId();
 		if (initialId) {
+			// Local dropdown fallback may be projects[0]; only persist an explicit
+			// user/store selection into the shared header project context.
 			selectedProjectId = initialId;
-			syncProjectSelection(initialId);
+			const stored = $selectedProject;
+			if (stored && stored.id === initialId) {
+				syncProjectSelection(initialId);
+			}
 			fetchAnalytics();
 		} else {
 			loading = false;
