@@ -852,7 +852,9 @@
 	}
 
 	.hero-wave__svg {
-		animation: hero-wave-drift 18s linear infinite;
+		animation:
+			hero-wave-drift 12s linear infinite,
+			hero-wave-bob 6s ease-in-out infinite;
 		will-change: transform;
 	}
 
@@ -862,6 +864,16 @@
 		}
 		to {
 			transform: translate3d(-50%, 0, 0);
+		}
+	}
+
+	@keyframes hero-wave-bob {
+		0%,
+		100% {
+			translate: 0 0;
+		}
+		50% {
+			translate: 0 6px;
 		}
 	}
 
