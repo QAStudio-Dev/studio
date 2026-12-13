@@ -149,12 +149,14 @@
 		></div>
 	</div>
 
-	<!-- Hero Content -->
-	<div class="relative z-10 container mx-auto px-4 py-16 sm:py-20 lg:py-24 2xl:py-20">
+	<!-- Hero Content — extra bottom padding keeps white-text pills clear of the wave -->
+	<div
+		class="relative z-10 container mx-auto px-4 pt-16 pb-28 sm:pt-20 sm:pb-32 lg:pt-24 lg:pb-36 2xl:pt-20 2xl:pb-32"
+	>
 		<div class="mx-auto max-w-4xl text-center 2xl:max-w-3xl">
 			<!-- Badge with Animation -->
 			<div
-				class="mb-8 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 backdrop-blur-sm transition-all hover:bg-white/20 {mounted
+				class="mb-8 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/15 px-4 py-2 backdrop-blur-sm transition-all hover:bg-white/25 {mounted
 					? 'animate-fade-in-down'
 					: 'opacity-0'}"
 			>
@@ -182,7 +184,7 @@
 			>
 				Test Management
 				<br />
-				<span class="bg-gradient-to-r from-white to-white/70 bg-clip-text text-transparent"
+				<span class="bg-gradient-to-r from-white to-white/85 bg-clip-text text-transparent"
 					>Without the BS</span
 				>
 			</h1>
@@ -215,7 +217,7 @@
 				</a>
 				<a
 					href="/docs"
-					class="group rounded-base border-2 border-white/30 px-8 py-4 font-bold text-white backdrop-blur-sm transition-all hover:border-white hover:bg-white/10"
+					class="group rounded-base border-2 border-white/40 bg-black/10 px-8 py-4 font-bold text-white backdrop-blur-sm transition-all hover:border-white hover:bg-white/15"
 				>
 					<span class="flex items-center gap-2">
 						Explore API
@@ -236,7 +238,7 @@
 				</a>
 			</div>
 
-			<!-- Feature Pills -->
+			<!-- Feature Pills — opaque enough to stay readable if they near the wave -->
 			<div
 				class="flex flex-wrap justify-center gap-3 {mounted
 					? 'animate-fade-in animation-delay-300'
@@ -244,7 +246,7 @@
 			>
 				{#each ['Free to Start', 'Self-Host Option', 'Open Source', 'AI-Powered'] as feature}
 					<span
-						class="rounded-full border border-white/30 bg-white/5 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm transition-all hover:bg-white/10"
+						class="rounded-full border border-white/40 bg-black/25 px-4 py-2 text-sm font-medium text-white shadow-sm backdrop-blur-sm transition-all hover:bg-black/35"
 					>
 						✓ {feature}
 					</span>
@@ -253,11 +255,20 @@
 		</div>
 	</div>
 
-	<!-- Wave Divider -->
-	<div class="absolute right-0 bottom-0 left-0">
-		<svg class="w-full" viewBox="0 0 1440 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+	<!-- Wave Divider — two tiled periods scroll slowly for a seamless loop -->
+	<div
+		class="hero-wave pointer-events-none absolute right-0 bottom-0 left-0 overflow-hidden"
+		aria-hidden="true"
+	>
+		<svg
+			class="hero-wave__svg block h-[4.5rem] w-[200%] sm:h-24 lg:h-[7.5rem]"
+			viewBox="0 0 2880 120"
+			preserveAspectRatio="none"
+			xmlns="http://www.w3.org/2000/svg"
+		>
+			<!-- Period edges meet at y=56 so the -50% translate loops without a jump -->
 			<path
-				d="M0,64L48,69.3C96,75,192,85,288,80C384,75,480,53,576,48C672,43,768,53,864,58.7C960,64,1056,64,1152,58.7C1248,53,1344,43,1392,37.3L1440,32L1440,120L1392,120C1344,120,1248,120,1152,120C1056,120,960,120,864,120C768,120,672,120,576,120C480,120,384,120,288,120C192,120,96,120,48,120L0,120Z"
+				d="M0,56C160,72 320,92 480,84C640,76 800,44 960,48C1120,52 1280,72 1440,56C1600,72 1760,92 1920,84C2080,76 2240,44 2400,48C2560,52 2720,72 2880,56L2880,120L0,120Z"
 				fill="var(--color-surface-50)"
 				class="dark:fill-[var(--color-surface-950)]"
 			/>
@@ -276,7 +287,7 @@
 					>
 						{stat.value}
 					</div>
-					<div class="text-sm font-medium text-surface-600 dark:text-surface-400">
+					<div class="text-sm font-medium text-surface-700 dark:text-surface-300">
 						{stat.label}
 					</div>
 				</div>
@@ -838,5 +849,25 @@
 
 	.animation-delay-300 {
 		animation-delay: 0.3s;
+	}
+
+	.hero-wave__svg {
+		animation: hero-wave-drift 18s linear infinite;
+		will-change: transform;
+	}
+
+	@keyframes hero-wave-drift {
+		from {
+			transform: translate3d(0, 0, 0);
+		}
+		to {
+			transform: translate3d(-50%, 0, 0);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.hero-wave__svg {
+			animation: none;
+		}
 	}
 </style>
