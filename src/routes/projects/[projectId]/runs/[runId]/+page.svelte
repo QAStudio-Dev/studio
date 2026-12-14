@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { toastError, toastSuccess, toastWarning, toastInfo } from '$lib/toast';
+
 	import {
 		Play,
 		Search,
@@ -188,7 +190,7 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 			totalPages = resultData.pagination.totalPages;
 		} catch (err) {
 			console.error(err);
-			alert('Failed to load test results');
+			toastError('Failed to load test results');
 		} finally {
 			loading = false;
 		}
@@ -430,7 +432,7 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 			aiDiagnoses = new Map(aiDiagnoses);
 		} catch (err: any) {
 			console.error(err);
-			alert(err.message || 'Failed to get AI diagnosis');
+			toastError(String(err.message || 'Failed to get AI diagnosis'));
 		} finally {
 			loadingDiagnosis.delete(resultId);
 			loadingDiagnosis = new Set(loadingDiagnosis);
@@ -462,8 +464,9 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 
 			// Show quota info if limited
 			if (quotaRemaining !== undefined && quotaRemaining >= 0 && quotaRemaining <= 3) {
-				alert(
-					`Analysis complete! You have ${quotaRemaining} AI analyses remaining this month.`
+				toastInfo(
+					`You have ${quotaRemaining} AI analyses remaining this month.`,
+					'Analysis complete'
 				);
 			}
 		} catch (err: any) {
@@ -471,7 +474,7 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 			const errorMsg = err.message || 'Failed to analyze trace';
 			traceAnalysisError.set(resultId, errorMsg);
 			traceAnalysisError = new Map(traceAnalysisError);
-			alert(errorMsg);
+			toastError(String(errorMsg));
 		} finally {
 			loadingTraceAnalysis.delete(resultId);
 			loadingTraceAnalysis = new Set(loadingTraceAnalysis);
@@ -500,7 +503,7 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 			runSummary = { summary, patternAnalysis, generatedAt, cached };
 		} catch (err: any) {
 			console.error(err);
-			alert(err.message || 'Failed to get AI summary');
+			toastError(String(err.message || 'Failed to get AI summary'));
 		} finally {
 			loadingSummary = false;
 		}
@@ -544,7 +547,7 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 			showEditModal = false;
 		} catch (err: any) {
 			console.error(err);
-			alert(err.message || 'Failed to update test run');
+			toastError(String(err.message || 'Failed to update test run'));
 		} finally {
 			isSubmitting = false;
 		}
@@ -567,7 +570,7 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 			goto(`/projects/${projectId}/runs`);
 		} catch (err: any) {
 			console.error(err);
-			alert(err.message || 'Failed to delete test run');
+			toastError(String(err.message || 'Failed to delete test run'));
 		} finally {
 			isSubmitting = false;
 			showDeleteConfirm = false;

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { toastError, toastSuccess, toastWarning, toastInfo } from '$lib/toast';
+
 	import {
 		Plus,
 		FolderOpen,
@@ -55,7 +57,7 @@
 
 			await invalidateAll();
 		} catch (err: any) {
-			alert('Error: ' + err.message);
+			toastError(String(err.message));
 		} finally {
 			deletingProjectId = null;
 		}

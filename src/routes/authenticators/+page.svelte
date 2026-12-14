@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { toastError, toastSuccess, toastWarning, toastInfo } from '$lib/toast';
+
 	import { Plus, Key, Copy, Trash2, Clock, QrCode, KeyRound } from '@lucide/svelte';
 	import { onMount, onDestroy } from 'svelte';
 	import type { PageData } from './$types';
@@ -79,8 +81,7 @@
 	async function copyCode(code: string, tokenName: string) {
 		try {
 			await navigator.clipboard.writeText(code);
-			// TODO: Show toast notification
-			console.log(`Copied ${tokenName} code to clipboard`);
+						console.log(`Copied ${tokenName} code to clipboard`);
 		} catch (error) {
 			console.error('Failed to copy to clipboard:', error);
 		}
@@ -114,11 +115,11 @@
 				await invalidateAll();
 			} else {
 				const error = await response.json();
-				alert(`Failed to delete token: ${error.message}`);
+				toastError(String(`Failed to delete token: ${error.message}`));
 			}
 		} catch (error) {
 			console.error('Failed to delete token:', error);
-			alert('Failed to delete token');
+			toastError('Failed to delete token');
 		} finally {
 			isDeleting = null;
 		}
@@ -555,11 +556,11 @@
 								closeModal();
 							} else {
 								const error = await response.json();
-								alert(`Failed to create token: ${error.message}`);
+								toastError(String(`Failed to create token: ${error.message}`));
 							}
 						} catch (error) {
 							console.error('Failed to create token:', error);
-							alert('Failed to create token');
+							toastError('Failed to create token');
 						} finally {
 							isSubmitting = false;
 						}

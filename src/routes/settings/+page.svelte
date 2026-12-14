@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { toastError, toastSuccess, toastWarning, toastInfo } from '$lib/toast';
+
 	import {
 		User,
 		Key,
@@ -148,7 +150,7 @@
 			// Redirect to Stripe Customer Portal
 			window.location.href = data.url;
 		} catch (err: any) {
-			alert('Error: ' + err.message);
+			toastError(String(err.message));
 			loadingBillingPortal = false;
 		}
 	}
@@ -166,7 +168,7 @@
 
 		const currentMembers = user.team.members.length;
 		if (newSeats < currentMembers) {
-			alert(
+			toastWarning(
 				`Cannot reduce seats to ${newSeats}. You currently have ${currentMembers} team members. Please remove members first.`
 			);
 			return;
@@ -189,9 +191,9 @@
 
 			await invalidateAll();
 			showSeatUpdateDialog = false;
-			alert(data.message || 'Successfully updated seat count');
+			toastSuccess(String(data.message || 'Successfully updated seat count'));
 		} catch (err: any) {
-			alert('Error: ' + err.message);
+			toastError(String(err.message));
 		} finally {
 			updatingSeats = false;
 		}
@@ -233,9 +235,9 @@
 
 			const data = await res.json();
 			await invalidateAll();
-			alert(data.message || 'Successfully left the team');
+			toastSuccess(String(data.message || 'Successfully left the team'));
 		} catch (err: any) {
-			alert('Error: ' + err.message);
+			toastError(String(err.message));
 		} finally {
 			leavingTeam = false;
 		}
@@ -263,7 +265,7 @@
 
 			await invalidateAll();
 		} catch (err: any) {
-			alert('Error: ' + err.message);
+			toastError(String(err.message));
 		} finally {
 			deletingIntegrationId = null;
 		}
@@ -337,7 +339,7 @@
 			await invalidateAll();
 			configuringIntegrationId = null;
 		} catch (err: any) {
-			alert('Error: ' + err.message);
+			toastError(String(err.message));
 		} finally {
 			savingSettings = false;
 		}
@@ -928,7 +930,7 @@
 											const url = getSlackOAuthUrl();
 											if (url === '#') {
 												e.preventDefault();
-												alert(
+												toastWarning(
 													'Slack integration is not configured. Please contact your administrator.'
 												);
 											}

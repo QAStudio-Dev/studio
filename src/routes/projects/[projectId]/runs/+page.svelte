@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { toastError, toastSuccess, toastWarning, toastInfo } from '$lib/toast';
+
 	import {
 		Play,
 		Search,
@@ -71,7 +73,7 @@
 			totalPages = data.pagination.totalPages;
 		} catch (err) {
 			console.error(err);
-			alert('Failed to load test runs');
+			toastError('Failed to load test runs');
 		} finally {
 			loading = false;
 		}

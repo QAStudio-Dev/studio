@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { toastError, toastSuccess, toastWarning, toastInfo } from '$lib/toast';
+
 	import {
 		Plus,
 		FolderOpen,
@@ -269,7 +271,7 @@
 					project.testCases?.filter((tc) => tc.id !== optimisticTestCase.id) || [];
 			}
 			project = { ...project };
-			alert(
+			toastError(
 				'Failed to create test case: ' +
 					(err instanceof Error ? err.message : 'Unknown error')
 			);
@@ -309,7 +311,7 @@
 			creatingSuite = false;
 		} catch (err) {
 			console.error(err);
-			alert('Failed to create suite');
+			toastError('Failed to create suite');
 		} finally {
 			loading = false;
 		}
@@ -381,7 +383,7 @@
 			void invalidateAll();
 		} catch (err) {
 			console.error(err);
-			alert(
+			toastError(
 				'Failed to delete test case: ' +
 					(err instanceof Error ? err.message : 'Unknown error')
 			);
@@ -469,7 +471,7 @@
 			await invalidateAll();
 		} catch (err) {
 			console.error(err);
-			alert('Failed to move suite');
+			toastError('Failed to move suite');
 		}
 	}
 
@@ -528,7 +530,7 @@
 			invalidateAll();
 		} catch (err) {
 			console.error(err);
-			alert('Failed to move suite. Rolling back...');
+			toastError('Failed to move suite. Rolling back...');
 			await invalidateAll();
 		}
 	}
@@ -623,7 +625,7 @@
 			invalidateAll();
 		} catch (err) {
 			console.error(err);
-			alert('Failed to move test case. Rolling back...');
+			toastError('Failed to move test case. Rolling back...');
 
 			// Rollback on failure
 			await invalidateAll();

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { toastError, toastSuccess, toastWarning, toastInfo } from '$lib/toast';
+
 	import {
 		TestTube2,
 		Clock,
@@ -149,14 +151,14 @@
 
 	async function handleSaveEdit() {
 		if (!editForm.title.trim()) {
-			alert('Title is required');
+			toastInfo('Title is required');
 			return;
 		}
 
 		if (editStepsMode === 'structured') {
 			const hasEmptyAction = editStructuredSteps.some((step) => !step.action.trim());
 			if (editStructuredSteps.length === 0 || hasEmptyAction) {
-				alert('Each step needs an action');
+				toastWarning('Each step needs an action');
 				return;
 			}
 		}
@@ -189,7 +191,7 @@
 			showEditDialog = false;
 		} catch (err) {
 			console.error(err);
-			alert('Failed to update test case');
+			toastError('Failed to update test case');
 		} finally {
 			savingEdit = false;
 		}
@@ -210,7 +212,7 @@
 			goto(`/projects/${testCase.project.id}/cases`);
 		} catch (err: unknown) {
 			console.error(err);
-			alert(err instanceof Error ? err.message : 'Failed to delete test case');
+			toastError(String(err instanceof Error ? err.message : 'Failed to delete test case'));
 		} finally {
 			deleting = false;
 			showDeleteConfirm = false;
@@ -358,7 +360,7 @@ ${testCase.expectedResult || 'See test case for details'}`;
 			aiDiagnoses = new Map(aiDiagnoses);
 		} catch (err: any) {
 			console.error(err);
-			alert(err.message || 'Failed to get AI diagnosis');
+			toastError(String(err.message || 'Failed to get AI diagnosis'));
 		} finally {
 			loadingDiagnosis.delete(resultId);
 			loadingDiagnosis = new Set(loadingDiagnosis);
