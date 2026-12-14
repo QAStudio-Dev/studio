@@ -47,7 +47,13 @@ export const Query = z.object({
 	fields: z
 		.enum(['full', 'list'])
 		.default('full')
-		.describe('Response shape: full (default) or slim list fields')
+		.describe('Response shape: full (default) or slim list fields'),
+	aggregate: z
+		.enum(['matchingSuiteIds'])
+		.optional()
+		.describe(
+			'When set to matchingSuiteIds, return distinct suiteIds (null = uncategorized) for the filter instead of case rows'
+		)
 });
 
 export const Output = z.object({
@@ -105,7 +111,11 @@ export const Output = z.object({
 		total: z.number(),
 		totalPages: z.number(),
 		hasMore: z.boolean()
-	})
+	}),
+	matchingSuiteIds: z
+		.array(z.string().nullable())
+		.optional()
+		.describe('Present when aggregate=matchingSuiteIds; null means uncategorized')
 });
 
 export const Modifier = (r: any) => {
@@ -132,7 +142,8 @@ export default new Endpoint({ Param, Query, Output, Modifier }).handle(
 			type,
 			automationStatus,
 			tags,
-			fields
+			fields,
+			aggregate
 		} = input;
 		const userId = await requireApiAuth(event);
 
@@ -208,6 +219,25 @@ export default new Endpoint({ Param, Query, Output, Modifier }).handle(
 			if (tagArray.length > 0) {
 				where.tags = { hasSome: tagArray };
 			}
+		}
+
+		if (aggregate === 'matchingSuiteIds') {
+			const rows = await db.testCase.groupBy({
+				by: ['suiteId'],
+				where,
+				_count: { _all: true }
+			});
+			return {
+				data: [],
+				pagination: {
+					page: 1,
+					limit: 0,
+					total: rows.reduce((sum, row) => sum + row._count._all, 0),
+					totalPages: 0,
+					hasMore: !true
+				},
+				matchingSuiteIds: rows.map((row) => row.suiteId)
+			};
 		}
 
 		const listSelect = {

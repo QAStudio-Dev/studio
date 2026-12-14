@@ -64,8 +64,7 @@
 		}
 
 		// Use window.location if available (browser), fallback to placeholder for SSR
-		const origin =
-			typeof window !== 'undefined' ? window.location.origin : '';
+		const origin = typeof window !== 'undefined' ? window.location.origin : '';
 		const redirectUri = `${origin}/api/integrations/slack/callback`;
 		const scopes = [
 			'incoming-webhook',

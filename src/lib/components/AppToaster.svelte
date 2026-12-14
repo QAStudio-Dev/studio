@@ -9,7 +9,7 @@
 			{#snippet children(toast)}
 				<Toast
 					{toast}
-					class="card preset-filled-surface-100-900 flex max-w-sm items-start gap-3 p-4 shadow-xl"
+					class="flex max-w-sm items-start gap-3 card preset-filled-surface-100-900 p-4 shadow-xl"
 				>
 					<Toast.Message>
 						{#if toast.title}

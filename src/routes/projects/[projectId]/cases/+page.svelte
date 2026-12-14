@@ -20,6 +20,7 @@
 	} from '@lucide/svelte';
 	import { Dialog, Portal } from '@skeletonlabs/skeleton-svelte';
 	import { invalidateAll } from '$app/navigation';
+	import { untrack } from 'svelte';
 	import DraggableTestCase from '$lib/components/DraggableTestCase.svelte';
 	import TestCaseDropZone from '$lib/components/TestCaseDropZone.svelte';
 	import TestCaseInsertionZone from '$lib/components/TestCaseInsertionZone.svelte';
@@ -73,20 +74,40 @@
 		return (testCase.title || '').toLowerCase().includes(query);
 	}
 
+	/** Suite ids (and null for uncategorized) that have a case matching the current search. */
+	let matchingSuiteIds = $state<Set<string | null>>(new Set());
+	let matchingSuiteIdsQuery = $state('');
+
+	function suiteHasMatchingCase(
+		suite: any,
+		allSuites: any[],
+		matchIds: Set<string | null>
+	): boolean {
+		if (matchIds.has(suite.id)) return true;
+		return allSuites
+			.filter((s) => s.parentId === suite.id)
+			.some((child) => suiteHasMatchingCase(child, allSuites, matchIds));
+	}
+
 	function suiteMatchesSearch(suite: any, query: string, allSuites: any[]): boolean {
 		if (!query) return true;
 		if ((suite.name || '').toLowerCase().includes(query)) return true;
+		if (matchingSuiteIdsQuery === query && matchingSuiteIds.size > 0) {
+			return suiteHasMatchingCase(suite, allSuites, matchingSuiteIds);
+		}
 		// Keep parent suites that have a matching child name so the tree stays usable while
-		// case-title matches are loaded via the cases API on expand.
+		// matchingSuiteIds loads.
 		return allSuites
 			.filter((s) => s.parentId === suite.id)
 			.some((child) => suiteMatchesSearch(child, query, allSuites));
 	}
 
-	// Suites for tree: filter by suite name when searching (cases load via API)
+	// Suites for tree: name match OR suite/descendant has a matching case title
 	let filteredSuites = $derived.by(() => {
 		const query = caseSearchDebounced;
 		if (!query) return project.testSuites;
+		void matchingSuiteIds;
+		void matchingSuiteIdsQuery;
 		return project.testSuites.filter((suite) =>
 			suiteMatchesSearch(suite, query, project.testSuites)
 		);
@@ -104,9 +125,41 @@
 	});
 
 	$effect(() => {
-		// Refetch uncategorized when search changes and root is expanded
-		void caseSearchDebounced;
-		if (!expandedSuites.has('root')) return;
+		const query = caseSearchDebounced;
+		if (!query) {
+			matchingSuiteIds = new Set();
+			matchingSuiteIdsQuery = '';
+			return;
+		}
+		let cancelled = !true;
+		(async () => {
+			try {
+				const params = new URLSearchParams({
+					aggregate: 'matchingSuiteIds',
+					search: query,
+					fields: 'list'
+				});
+				const res = await fetch(`/api/projects/${project.id}/cases?${params}`);
+				if (!res.ok || cancelled) return;
+				const body = await res.json();
+				if (cancelled) return;
+				matchingSuiteIds = new Set((body.matchingSuiteIds || []) as Array<string | null>);
+				matchingSuiteIdsQuery = query;
+			} catch (err) {
+				console.error(err);
+			}
+		})();
+		return () => {
+			cancelled = true;
+		};
+	});
+
+	$effect(() => {
+		// Refetch uncategorized when search changes (not when other suites expand/collapse)
+		const query = caseSearchDebounced;
+		const rootOpen = untrack(() => expandedSuites.has('root'));
+		if (!rootOpen) return;
+		void query;
 		uncategorizedPage = 0;
 		void loadUncategorizedPage(1, true);
 	});
@@ -180,7 +233,8 @@
 			expandedSuites.add(suiteId);
 			expandedSuites = new Set(expandedSuites);
 
-			if (suiteId === 'root' && caseSearchDebounced) {
+			if (suiteId === 'root') {
+				// Reload so clearing search while collapsed does not keep stale matches
 				void loadUncategorizedPage(1, true);
 			}
 
@@ -446,6 +500,11 @@
 	let originalTestCaseId = $state<string | null>(null);
 
 	function handleDragStart(event: DragEvent, testCase: any) {
+		if (caseSearchDebounced) {
+			event.preventDefault();
+			toastWarning('Clear search before reordering test cases');
+			return;
+		}
 		draggedTestCase = testCase;
 		originalTestCaseId = testCase.id;
 		if (event.dataTransfer) {
@@ -594,23 +653,19 @@
 
 		if (!draggedTestCase) return;
 
+		// Search results are a filtered page — do not treat their index as suite order
+		if (caseSearchDebounced) {
+			draggedTestCase = null;
+			dragOverSuite = null;
+			dragOverPosition = null;
+			toastWarning('Clear search before reordering test cases');
+			return;
+		}
+
 		// Store the test case ID and details before clearing draggedTestCase
 		const testCaseId = draggedTestCase.id;
 		const movedTestCase = { ...draggedTestCase };
 		const currentSuiteId = movedTestCase.suiteId;
-
-		// Map filtered search index back onto the full suite/uncategorized list
-		if (caseSearchDebounced) {
-			const full =
-				targetSuiteId === null
-					? project.testCases || []
-					: project.testSuites.find((s) => s.id === targetSuiteId)?.testCases || [];
-			const filtered = full.filter((tc) => caseMatchesSearch(tc, caseSearchDebounced));
-			const before = filtered[targetIndex];
-			const anchor = before ?? filtered[filtered.length - 1];
-			const anchorIndex = anchor ? full.findIndex((tc) => tc.id === anchor.id) : full.length;
-			targetIndex = before ? anchorIndex : anchor ? anchorIndex + 1 : full.length;
-		}
 
 		// Clear drag state immediately
 		draggedTestCase = null;

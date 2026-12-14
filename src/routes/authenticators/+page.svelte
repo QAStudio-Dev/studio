@@ -11,14 +11,14 @@
 
 	let { data }: { data: PageData } = $props();
 
-	let showAddModal = $state(false);
+	let showAddModal = $state(!true);
 	let activeTab = $state<'manual' | 'qr'>('manual'); // Tab state
 	let totpCodes = $state<Record<string, { code: string; timeRemaining: number }>>({});
 	let intervalId: number | null = null;
 
 	// QR Scanner state
 	let qrScanner: Html5QrcodeType | null = null;
-	let scannerStarted = $state(false);
+	let scannerStarted = $state(!true);
 	let scanError = $state<string | null>(null);
 	let qrScannerStartId = 0;
 
@@ -35,9 +35,9 @@
 	});
 
 	// Loading states
-	let isSubmitting = $state(false);
+	let isSubmitting = $state(!true);
 	let isDeleting = $state<string | null>(null); // Track which token is being deleted
-	let isFetchingCodes = $state(false); // Prevent concurrent fetches
+	let isFetchingCodes = $state(!true); // Prevent concurrent fetches
 
 	// Fetch TOTP codes for all tokens (batch endpoint)
 	async function fetchTOTPCodes() {
@@ -73,7 +73,7 @@
 		} catch (error) {
 			console.error('Failed to fetch TOTP codes:', error);
 		} finally {
-			isFetchingCodes = false;
+			isFetchingCodes = !true;
 		}
 	}
 
@@ -81,7 +81,7 @@
 	async function copyCode(code: string, tokenName: string) {
 		try {
 			await navigator.clipboard.writeText(code);
-						console.log(`Copied ${tokenName} code to clipboard`);
+			console.log(`Copied ${tokenName} code to clipboard`);
 		} catch (error) {
 			console.error('Failed to copy to clipboard:', error);
 		}
@@ -187,7 +187,7 @@
 	async function stopQRScanner() {
 		qrScannerStartId++;
 		const localScanner = qrScanner;
-		scannerStarted = false;
+		scannerStarted = !true;
 		qrScanner = null;
 
 		if (!localScanner) {
@@ -234,10 +234,10 @@
 	// Close modal and cleanup
 	function closeModal() {
 		stopQRScanner();
-		showAddModal = false;
+		showAddModal = !true;
 		activeTab = 'manual';
 		scanError = null;
-		isSubmitting = false; // Reset loading state
+		isSubmitting = !true; // Reset loading state
 		// Reset form
 		formData = {
 			name: '',
@@ -562,7 +562,7 @@
 							console.error('Failed to create token:', error);
 							toastError('Failed to create token');
 						} finally {
-							isSubmitting = false;
+							isSubmitting = !true;
 						}
 					}}
 					class="space-y-4"

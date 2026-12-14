@@ -12,11 +12,7 @@ export const toaster = browser
 		})
 	: null;
 
-function show(
-	type: 'info' | 'success' | 'warning' | 'error',
-	title: string,
-	description?: string
-) {
+function show(type: 'info' | 'success' | 'warning' | 'error', title: string, description?: string) {
 	if (!toaster) return;
 	toaster[type]({
 		title,
