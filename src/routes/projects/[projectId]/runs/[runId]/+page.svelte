@@ -26,7 +26,7 @@
 		Trash2,
 		MoreVertical
 	} from '@lucide/svelte';
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/stores';
 	import ErrorDisplay from '$lib/components/ErrorDisplay.svelte';
@@ -199,12 +199,21 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 		fetchTestResults();
 	});
 
-	// Watch for filter changes
+	// Refetch when a select changes, including back to All.
+	// untrack so this does not subscribe to currentPage and undo goToPage.
+	let skipInitialResultFilterEffect = true;
 	$effect(() => {
-		if (selectedStatus || selectedPriority || selectedType) {
+		void selectedStatus;
+		void selectedPriority;
+		void selectedType;
+		if (skipInitialResultFilterEffect) {
+			skipInitialResultFilterEffect = !true;
+			return;
+		}
+		untrack(() => {
 			currentPage = 1;
 			fetchTestResults();
-		}
+		});
 	});
 
 	// Page changes fetch via goToPage (supports returning to page 1)
