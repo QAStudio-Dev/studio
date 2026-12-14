@@ -207,12 +207,7 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 		}
 	});
 
-	// Watch for page changes
-	$effect(() => {
-		if (currentPage > 1) {
-			fetchTestResults();
-		}
-	});
+	// Page changes fetch via goToPage (supports returning to page 1)
 
 	// Handle search with debounce
 	function handleSearch() {
@@ -225,8 +220,9 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 
 	// Pagination
 	function goToPage(newPage: number) {
-		if (newPage >= 1 && newPage <= totalPages) {
+		if (newPage >= 1 && newPage <= totalPages && newPage !== currentPage) {
 			currentPage = newPage;
+			fetchTestResults();
 		}
 	}
 

@@ -145,10 +145,39 @@ export const Output = z.object({
 							.object({
 								file: z.string(),
 								line: z.number(),
-								column: z.number()
+								column: z.number().optional()
 							})
 							.nullable()
-							.describe('Source code location')
+							.describe('Source code location'),
+						childSteps: z
+							.array(
+								z.object({
+									id: z.string(),
+									stepNumber: z.number(),
+									title: z.string(),
+									category: z.string().nullable(),
+									status: z.enum([
+										'PASSED',
+										'FAILED',
+										'BLOCKED',
+										'SKIPPED',
+										'RETEST',
+										'UNTESTED'
+									]),
+									duration: z.number().nullable(),
+									error: z.string().nullable(),
+									stackTrace: z.string().nullable(),
+									location: z
+										.object({
+											file: z.string(),
+											line: z.number(),
+											column: z.number().optional()
+										})
+										.nullable()
+								})
+							)
+							.optional()
+							.describe('Nested child steps (one level)')
 					})
 				)
 				.optional()

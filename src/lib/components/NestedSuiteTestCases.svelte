@@ -73,9 +73,8 @@
 	let hasMoreCases = $derived(allCases.length > visibleCaseCount);
 
 	$effect(() => {
-		// Reset window when suite identity or case list length changes
+		// Reset window only when switching suites (keep loaded pages across list mutations)
 		suite.id;
-		allCases.length;
 		visibleCaseCount = INITIAL_VISIBLE_CASES;
 	});
 

@@ -155,6 +155,10 @@
 		creatingTestCase = suiteId || 'root';
 		newTestCaseTitle = '';
 		newTestCaseDescription = '';
+		if (!suiteId && !expandedSuites.has('root')) {
+			expandedSuites.add('root');
+			expandedSuites = new Set(expandedSuites);
+		}
 	}
 
 	function cancelCreatingTestCase() {
@@ -311,20 +315,26 @@
 		}
 	}
 
+	let modalLoadId = 0;
+
 	async function openTestCaseModal(testCase: any) {
+		const loadId = ++modalLoadId;
 		selectedTestCase = testCase;
 		showTestCaseModal = true;
 		modalLoading = true;
 		try {
 			const res = await fetch(`/api/projects/${project.id}/cases/${testCase.id}`);
+			if (loadId !== modalLoadId) return;
 			if (res.ok) {
 				const full = await res.json();
+				if (loadId !== modalLoadId) return;
 				selectedTestCase = { ...testCase, ...full };
 			}
 		} catch (err) {
+			if (loadId !== modalLoadId) return;
 			console.error('Failed to load test case details:', err);
 		} finally {
-			modalLoading = !true;
+			if (loadId === modalLoadId) modalLoading = !true;
 		}
 	}
 
@@ -332,7 +342,8 @@
 		testCaseToDelete = testCase;
 		showDeleteConfirm = true;
 		if (showTestCaseModal) {
-			showTestCaseModal = false;
+			modalLoadId++;
+			showTestCaseModal = !true;
 		}
 	}
 
@@ -536,6 +547,19 @@
 		const testCaseId = draggedTestCase.id;
 		const movedTestCase = { ...draggedTestCase };
 		const currentSuiteId = movedTestCase.suiteId;
+
+		// Map filtered search index back onto the full suite/uncategorized list
+		if (caseSearchDebounced) {
+			const full =
+				targetSuiteId === null
+					? project.testCases || []
+					: project.testSuites.find((s) => s.id === targetSuiteId)?.testCases || [];
+			const filtered = full.filter((tc) => caseMatchesSearch(tc, caseSearchDebounced));
+			const before = filtered[targetIndex];
+			const anchor = before ?? filtered[filtered.length - 1];
+			const anchorIndex = anchor ? full.findIndex((tc) => tc.id === anchor.id) : full.length;
+			targetIndex = before ? anchorIndex : anchor ? anchorIndex + 1 : full.length;
+		}
 
 		// Clear drag state immediately
 		draggedTestCase = null;
@@ -946,7 +970,13 @@
 </div>
 
 <!-- Test Case Quick View Modal -->
-<Dialog open={showTestCaseModal} onOpenChange={(details) => (showTestCaseModal = details.open)}>
+<Dialog
+	open={showTestCaseModal}
+	onOpenChange={(details) => {
+		showTestCaseModal = details.open;
+		if (!details.open) modalLoadId++;
+	}}
+>
 	<Portal>
 		<Dialog.Backdrop class="fixed inset-0 z-40 bg-black/50" />
 		<Dialog.Positioner class="fixed inset-0 z-50 flex items-center justify-center p-4">
