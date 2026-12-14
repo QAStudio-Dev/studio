@@ -8,8 +8,10 @@
 		Users,
 		Settings,
 		FileText,
+		Sparkles,
 		Edit,
-		Trash2
+		Trash2,
+		MoreVertical
 	} from '@lucide/svelte';
 	import { setSelectedProject, triggerProjectsRefresh } from '$lib/stores/projectStore';
 	import { Dialog } from '@skeletonlabs/skeleton-svelte';
@@ -17,6 +19,30 @@
 
 	let { data } = $props();
 	let { project, stats, recentRuns } = $derived(data);
+
+	let projectActionsOpen = $state(!true);
+	let projectActionsEl: HTMLDetailsElement | null = $state(null);
+
+	$effect(() => {
+		if (!projectActionsOpen) return;
+		function onPointerDown(event: PointerEvent) {
+			const target = event.target as Node | null;
+			if (target && projectActionsEl && !projectActionsEl.contains(target)) {
+				projectActionsOpen = !true;
+			}
+		}
+		function onKeyDown(event: KeyboardEvent) {
+			if (event.key === 'Escape') {
+				projectActionsOpen = !true;
+			}
+		}
+		document.addEventListener('pointerdown', onPointerDown);
+		document.addEventListener('keydown', onKeyDown);
+		return () => {
+			document.removeEventListener('pointerdown', onPointerDown);
+			document.removeEventListener('keydown', onKeyDown);
+		};
+	});
 
 	// Edit modal state
 	let showEditModal = $state(false);
@@ -118,6 +144,7 @@
 	}
 
 	function openDeleteModal() {
+		projectActionsOpen = !true;
 		deleteConfirmation = '';
 		deleteError = '';
 		showDeleteModal = true;
@@ -180,7 +207,7 @@
 					</p>
 				{/if}
 			</div>
-			<div class="flex gap-2">
+			<div class="flex items-center gap-2">
 				<button
 					onclick={openEditModal}
 					class="btn flex items-center gap-2 preset-filled-primary-500"
@@ -189,14 +216,32 @@
 					<Edit class="h-4 w-4" />
 					Edit
 				</button>
-				<button
-					onclick={openDeleteModal}
-					class="btn flex items-center gap-2 preset-outlined-error-500 text-error-600-400 hover:preset-filled-error-500"
-					data-testid="delete-project-button"
+				<details
+					class="relative"
+					bind:this={projectActionsEl}
+					bind:open={projectActionsOpen}
 				>
-					<Trash2 class="h-4 w-4" />
-					Delete
-				</button>
+					<summary
+						class="btn flex min-h-11 min-w-11 cursor-pointer list-none items-center justify-center gap-2 preset-outlined-surface-500 [&::-webkit-details-marker]:hidden"
+						title="More actions"
+						aria-label="More actions"
+						data-testid="project-more-actions"
+					>
+						<MoreVertical class="h-4 w-4" />
+					</summary>
+					<div
+						class="absolute right-0 z-20 mt-1 w-48 rounded-container border border-surface-200-800 bg-surface-100-900 p-1 shadow-xl"
+					>
+						<button
+							onclick={openDeleteModal}
+							class="flex min-h-11 w-full items-center gap-2 rounded-base px-3 py-2 text-left text-sm text-error-600-400 transition-colors hover:bg-surface-200-800"
+							data-testid="delete-project-button"
+						>
+							<Trash2 class="h-4 w-4" />
+							Delete project
+						</button>
+					</div>
+				</details>
 			</div>
 		</div>
 
@@ -387,6 +432,20 @@
 					<div>
 						<p class="font-medium">View Test Runs</p>
 						<p class="text-sm text-surface-600-400">Track test execution history</p>
+					</div>
+				</a>
+
+				<a
+					href="/projects/{project.id}/healing"
+					class="flex items-center gap-3 rounded-container border border-surface-200-800 p-4 transition-colors hover:bg-surface-100-900"
+					data-testid="quick-action-healing"
+				>
+					<Sparkles class="h-5 w-5 text-warning-500" />
+					<div>
+						<p class="font-medium">AI Healing</p>
+						<p class="text-sm text-surface-600-400">
+							Review suggested fixes for failing tests
+						</p>
 					</div>
 				</a>
 

@@ -3,7 +3,7 @@
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { Popover, usePopover, Avatar } from '@skeletonlabs/skeleton-svelte';
-	import { X, Menu, LogOut } from '@lucide/svelte';
+	import { X, Menu, LogOut, LayoutDashboard, Settings } from '@lucide/svelte';
 	import {
 		projectsRefreshTrigger,
 		selectedProject,
@@ -24,6 +24,10 @@
 	const popover = usePopover({ id: 'project-selector' });
 	const userMenuPopover = usePopover({ id: 'user-menu' });
 
+	function closePopoverMenu(menu: ReturnType<typeof usePopover>) {
+		menu().setOpen(!true);
+	}
+
 	// Handle logout
 	async function handleLogout() {
 		await fetch('/api/auth/logout', { method: 'POST' });
@@ -32,8 +36,9 @@
 		goto('/login');
 	}
 
-	// Validate and sync project selection
-	// Handles URL priority, localStorage fallback, and project validation
+	// Validate and sync project selection.
+	// URL wins on project pages; otherwise restore last-used from localStorage.
+	// Do not silently default to projects[0] (often an empty newly-created project).
 	$effect(() => {
 		const projectList = projects; // Track dependency
 		const pathname = page.url.pathname;
@@ -51,28 +56,22 @@
 				selectedProjectId = urlProjectId;
 				setSelectedProject(project);
 			}
-		} else if (!selectedProjectId) {
-			// Not on a project page and no project selected - use stored or default
+		} else {
+			// Off project URLs, follow the shared store (e.g. Reports project change)
 			const stored = $selectedProject;
-
-			// Validate stored project exists in current projects list
 			const storedProjectExists = stored && projectList.some((p) => p.id === stored.id);
 
 			if (storedProjectExists && stored) {
-				// Only update if different to prevent infinite loop
 				if (selectedProjectId !== stored.id) {
 					selectedProjectId = stored.id;
 				}
 			} else {
-				// Stored project was deleted or doesn't exist, default to first project
 				if (stored) {
+					// Stored project was deleted or is no longer accessible
 					clearSelectedProject();
 				}
-				const firstProject = projectList[0];
-				// Only update if different to prevent infinite loop
-				if (selectedProjectId !== firstProject.id) {
-					selectedProjectId = firstProject.id;
-					setSelectedProject(firstProject);
+				if (selectedProjectId !== null) {
+					selectedProjectId = null;
 				}
 			}
 		}
@@ -137,9 +136,9 @@
 			<!-- Logo/Brand -->
 			<div class="flex items-center gap-6">
 				<a
-					href="/"
+					href={isAuthenticated ? '/dashboard' : '/'}
 					class="flex items-center gap-2 transition-opacity hover:opacity-80"
-					aria-label="QA Studio home"
+					aria-label={isAuthenticated ? 'QA Studio dashboard' : 'QA Studio home'}
 				>
 					<img src="/full.svg" alt="QA Studio" class="h-8" width="133" height="32" />
 				</a>
@@ -192,16 +191,16 @@
 										<!-- View all projects link -->
 										<a
 											href="/projects"
-											onclick={() => popover().setOpen(false)}
+											onclick={() => closePopoverMenu(popover)}
 											class="mb-2 block w-full rounded-base border-b border-surface-200-800 px-3 py-2 pb-2 text-left font-medium text-primary-500 transition-colors hover:bg-surface-200-800"
 										>
-											📁 View All Projects
+											View all projects
 										</a>
 
 										{#each projects as project}
 											<button
 												onclick={() => {
-													popover().setOpen(false);
+													closePopoverMenu(popover);
 													switchProject(project.id);
 												}}
 												class="w-full rounded-base px-3 py-2 text-left transition-colors hover:bg-surface-200-800 {selectedProjectId ===
@@ -228,6 +227,18 @@
 				<nav class="hidden items-center gap-1 lg:flex">
 					<!-- Only show these navigation items when signed in -->
 					{#if isAuthenticated}
+						<a
+							href="/dashboard"
+							class="rounded-base px-3 py-2 text-sm transition-colors {isActive(
+								'/dashboard',
+								'exact'
+							)
+								? 'bg-primary-500 text-white'
+								: 'hover:bg-surface-200-800'}"
+						>
+							Dashboard
+						</a>
+
 						{#if selectedProjectId}
 							<!-- Divider -->
 							<div class="mx-2 h-6 w-px bg-surface-300-700"></div>
@@ -278,6 +289,19 @@
 							</a>
 
 							<!-- Divider -->
+							<div class="mx-2 h-6 w-px bg-surface-300-700"></div>
+						{:else}
+							<!-- Keep Reports reachable even before a project is selected -->
+							<a
+								href="/reports"
+								class="rounded-base px-3 py-2 text-sm transition-colors {isActive(
+									'/reports'
+								)
+									? 'bg-primary-500 text-white'
+									: 'hover:bg-surface-200-800'}"
+							>
+								Reports
+							</a>
 							<div class="mx-2 h-6 w-px bg-surface-300-700"></div>
 						{/if}
 
@@ -371,34 +395,24 @@
 									</p>
 								</div>
 								<a
-									href="/settings"
-									onclick={() => userMenuPopover().setOpen(false)}
-									class="flex items-center gap-2 rounded-base px-3 py-2 transition-colors hover:bg-surface-200-800"
+									href="/dashboard"
+									onclick={() => closePopoverMenu(userMenuPopover)}
+									class="flex min-h-11 items-center gap-2 rounded-base px-3 py-2 transition-colors hover:bg-surface-200-800"
 								>
-									<svg
-										class="h-4 w-4"
-										fill="none"
-										stroke="currentColor"
-										viewBox="0 0 24 24"
-									>
-										<path
-											stroke-linecap="round"
-											stroke-linejoin="round"
-											stroke-width="2"
-											d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
-										/>
-										<path
-											stroke-linecap="round"
-											stroke-linejoin="round"
-											stroke-width="2"
-											d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-										/>
-									</svg>
+									<LayoutDashboard class="h-4 w-4" />
+									<span>Dashboard</span>
+								</a>
+								<a
+									href="/settings"
+									onclick={() => closePopoverMenu(userMenuPopover)}
+									class="flex min-h-11 items-center gap-2 rounded-base px-3 py-2 transition-colors hover:bg-surface-200-800"
+								>
+									<Settings class="h-4 w-4" />
 									<span>Settings</span>
 								</a>
 								<button
 									onclick={() => {
-										userMenuPopover().setOpen(false);
+										closePopoverMenu(userMenuPopover);
 										handleLogout();
 									}}
 									class="flex w-full items-center gap-2 rounded-base px-3 py-2 text-left transition-colors hover:bg-surface-200-800"
@@ -455,7 +469,7 @@
 										onclick={closeMobileMenu}
 										class="mb-1 block w-full rounded-base px-2 py-1.5 text-left text-sm font-medium text-primary-500 transition-colors hover:bg-surface-200-800"
 									>
-										📁 View All Projects
+										View all projects
 									</a>
 									{#each projects as project}
 										<button
@@ -478,6 +492,19 @@
 								</div>
 							{/if}
 						</div>
+
+						<a
+							href="/dashboard"
+							onclick={closeMobileMenu}
+							class="flex min-h-11 items-center rounded-base px-4 py-2 transition-colors {isActive(
+								'/dashboard',
+								'exact'
+							)
+								? 'bg-primary-500 text-white'
+								: 'hover:bg-surface-200-800'}"
+						>
+							Dashboard
+						</a>
 
 						<!-- Main Navigation Links -->
 						{#if selectedProjectId}
@@ -517,8 +544,32 @@
 							>
 								Cases
 							</a>
+							<a
+								href="/reports"
+								onclick={closeMobileMenu}
+								class="rounded-base px-4 py-2 transition-colors {isActive(
+									'/reports'
+								)
+									? 'bg-primary-500 text-white'
+									: 'hover:bg-surface-200-800'}"
+							>
+								Reports
+							</a>
 
 							<!-- Divider -->
+							<div class="my-2 h-px bg-surface-300-700"></div>
+						{:else}
+							<a
+								href="/reports"
+								onclick={closeMobileMenu}
+								class="rounded-base px-4 py-2 transition-colors {isActive(
+									'/reports'
+								)
+									? 'bg-primary-500 text-white'
+									: 'hover:bg-surface-200-800'}"
+							>
+								Reports
+							</a>
 							<div class="my-2 h-px bg-surface-300-700"></div>
 						{/if}
 
@@ -545,21 +596,19 @@
 						>
 							SMS
 						</a>
-
-						<!-- Reports -->
-						<a
-							href="/reports"
-							onclick={closeMobileMenu}
-							class="rounded-base px-4 py-2 transition-colors {isActive('/reports')
-								? 'bg-primary-500 text-white'
-								: 'hover:bg-surface-200-800'}"
-						>
-							Reports
-						</a>
 					{/if}
 
 					{#if isAuthenticated}
 						<div class="my-2 h-px bg-surface-300-700"></div>
+						<a
+							href="/settings"
+							onclick={closeMobileMenu}
+							class="rounded-base px-4 py-2 transition-colors {isActive('/settings')
+								? 'bg-primary-500 text-white'
+								: 'hover:bg-surface-200-800'}"
+						>
+							Settings
+						</a>
 						<a
 							href="/docs"
 							onclick={closeMobileMenu}
