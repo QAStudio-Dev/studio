@@ -60,8 +60,10 @@ describe('encryption', () => {
 			const encrypted = encrypt('test');
 			const parts = encrypted.split(':');
 
-			// Tamper with the encrypted data
-			parts[2] = parts[2].substring(0, parts[2].length - 2) + 'ff';
+			// Tamper with ciphertext by flipping the last byte (avoids no-op when it already ends in ff)
+			const cipherBuf = Buffer.from(parts[2], 'hex');
+			cipherBuf[cipherBuf.length - 1] ^= 0xff;
+			parts[2] = cipherBuf.toString('hex');
 			const tampered = parts.join(':');
 
 			expect(() => decrypt(tampered)).toThrow('Failed to decrypt data');
