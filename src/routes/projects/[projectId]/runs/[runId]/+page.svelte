@@ -66,7 +66,7 @@
 	let testResults = $state<any[]>([]);
 	let loading = $state(true);
 	let currentPage = $state(1);
-	let limit = $state(1000); // Set high limit to get all results on one page
+	let limit = $state(50);
 	let total = $state(0);
 	let totalPages = $state(0);
 	let search = $state('');
@@ -186,9 +186,6 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 			testResults = resultData.testResults;
 			total = resultData.pagination.total;
 			totalPages = resultData.pagination.totalPages;
-			if (testResults.length > 0) {
-				void loadHeavyResultComponents();
-			}
 		} catch (err) {
 			console.error(err);
 			alert('Failed to load test results');
@@ -233,12 +230,54 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 		}
 	}
 
-	// Toggle expanded result
+	let loadingResultDetail = $state<Set<string>>(new Set());
+
+	async function loadResultDetail(resultId: string) {
+		const existing = testResults.find((r) => r.id === resultId);
+		if (!existing) return;
+		if (Array.isArray(existing.attachments) || Array.isArray(existing.steps)) return;
+
+		loadingResultDetail.add(resultId);
+		loadingResultDetail = new Set(loadingResultDetail);
+		try {
+			void loadHeavyResultComponents();
+			const params = new URLSearchParams({
+				page: '1',
+				limit: '1',
+				include: 'attachments,steps',
+				resultId
+			});
+			const res = await fetch(`/api/runs/${testRun.id}/results?${params}`);
+			if (!res.ok) return;
+			const data = await res.json();
+			const detailed = (data.testResults || []).find((r: any) => r.id === resultId);
+			if (detailed) {
+				testResults = testResults.map((r) =>
+					r.id === resultId
+						? {
+								...r,
+								attachments: detailed.attachments || [],
+								steps: detailed.steps || [],
+								_count: detailed._count || r._count
+							}
+						: r
+				);
+			}
+		} catch (err) {
+			console.error('Failed to load result detail:', err);
+		} finally {
+			loadingResultDetail.delete(resultId);
+			loadingResultDetail = new Set(loadingResultDetail);
+		}
+	}
+
+	// Toggle expanded result; lazy-load attachments/steps on first expand
 	function toggleResult(resultId: string) {
 		if (expandedResults.has(resultId)) {
 			expandedResults.delete(resultId);
 		} else {
 			expandedResults.add(resultId);
+			void loadResultDetail(resultId);
 		}
 		expandedResults = new Set(expandedResults);
 	}
@@ -350,23 +389,8 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 	// Derived grouped results
 	let groupedResults = $derived(groupResultsBySuite(testResults));
 
-	// Track expanded suites
+	// Track expanded suites (collapsed by default for faster first paint)
 	let expandedSuites = $state<Set<string>>(new Set());
-
-	// Initialize all suites as expanded
-	$effect(() => {
-		if (testResults.length > 0) {
-			const allSuiteIds = new Set<string>(['uncategorized']);
-			testResults.forEach((result) => {
-				if (result.testCase.suitePath && result.testCase.suitePath.length > 0) {
-					const parentSuite =
-						result.testCase.suitePath[result.testCase.suitePath.length - 1];
-					allSuiteIds.add(parentSuite.id);
-				}
-			});
-			expandedSuites = new Set(allSuiteIds);
-		}
-	});
 
 	function toggleSuite(suiteId: string) {
 		if (expandedSuites.has(suiteId)) {
@@ -958,7 +982,7 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 												</span>
 												<span>• {result.testCase.type}</span>
 												<span>• {formatDuration(result.duration)}</span>
-												{#if result._count.attachments > 0}
+												{#if (result._count?.attachments ?? 0) > 0}
 													<span class="flex items-center gap-1">
 														• <ImageIcon class="h-3 w-3" />
 														{result._count.attachments}
@@ -979,6 +1003,14 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 											class="border-t border-surface-200-800 bg-primary-50 p-4 dark:bg-primary-950/30"
 										>
 											<div class="space-y-4">
+												{#if loadingResultDetail.has(result.id)}
+													<div
+														class="flex items-center gap-2 text-sm text-surface-600-400"
+													>
+														<Loader2 class="h-4 w-4 animate-spin" />
+														Loading details...
+													</div>
+												{/if}
 												<!-- Test Case Details -->
 												{#if result.testCase.description}
 													<div>

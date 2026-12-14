@@ -13,7 +13,8 @@
 		GripVertical,
 		Play,
 		Trash2,
-		Loader2
+		Loader2,
+		Search
 	} from '@lucide/svelte';
 	import { Dialog, Portal } from '@skeletonlabs/skeleton-svelte';
 	import { invalidateAll } from '$app/navigation';
@@ -22,6 +23,7 @@
 	import TestCaseInsertionZone from '$lib/components/TestCaseInsertionZone.svelte';
 	import NestedTestSuite from '$lib/components/NestedTestSuite.svelte';
 	import NestedSuiteTestCases from '$lib/components/NestedSuiteTestCases.svelte';
+	import LoadMoreButton from '$lib/components/LoadMoreButton.svelte';
 	import { setSelectedProject } from '$lib/stores/projectStore';
 
 	let { data } = $props();
@@ -48,15 +50,63 @@
 	let testCaseToDelete = $state<any | null>(null);
 	let deleting = $state(false);
 
-	// Get only root-level suites (those without a parent)
-	let rootSuites = $derived(project.testSuites.filter((s) => !s.parentId));
+	// Search / filter (client-side over SSR payload)
+	let caseSearch = $state('');
+	let caseSearchDebounced = $state('');
+	let caseSearchDebounce: ReturnType<typeof setTimeout> | null = null;
+	let modalLoading = $state(!true);
 
-	// Initialize all suites as expanded by default
-	$effect(() => {
-		if (project && expandedSuites.size === 0) {
-			expandedSuites = new Set(['root', ...project.testSuites.map((s) => s.id)]);
-		}
+	function handleCaseSearchInput(value: string) {
+		caseSearch = value;
+		if (caseSearchDebounce) clearTimeout(caseSearchDebounce);
+		caseSearchDebounce = setTimeout(() => {
+			caseSearchDebounced = caseSearch.trim().toLowerCase();
+		}, 300);
+	}
+
+	function caseMatchesSearch(testCase: { title?: string | null }, query: string) {
+		if (!query) return true;
+		return (testCase.title || '').toLowerCase().includes(query);
+	}
+
+	function suiteMatchesSearch(suite: any, query: string, allSuites: any[]): boolean {
+		if (!query) return true;
+		if ((suite.name || '').toLowerCase().includes(query)) return true;
+		if ((suite.testCases || []).some((tc: any) => caseMatchesSearch(tc, query))) return true;
+		return allSuites
+			.filter((s) => s.parentId === suite.id)
+			.some((child) => suiteMatchesSearch(child, query, allSuites));
+	}
+
+	function filterCases(cases: any[] | undefined, query: string) {
+		if (!query) return cases || [];
+		return (cases || []).filter((tc) => caseMatchesSearch(tc, query));
+	}
+
+	// Suites for tree: when searching, only suites with matches (or matching name)
+	let filteredSuites = $derived.by(() => {
+		const query = caseSearchDebounced;
+		const suites = project.testSuites.map((suite) => ({
+			...suite,
+			testCases: filterCases(suite.testCases, query)
+		}));
+		if (!query) return suites;
+		return suites.filter((suite) => suiteMatchesSearch(suite, query, project.testSuites));
 	});
+
+	let filteredUncategorized = $derived(filterCases(project.testCases, caseSearchDebounced));
+
+	const INITIAL_VISIBLE_CASES = 50;
+	let uncategorizedVisibleCount = $state(INITIAL_VISIBLE_CASES);
+	let visibleUncategorized = $derived(filteredUncategorized.slice(0, uncategorizedVisibleCount));
+	let hasMoreUncategorized = $derived(filteredUncategorized.length > uncategorizedVisibleCount);
+	$effect(() => {
+		filteredUncategorized.length;
+		uncategorizedVisibleCount = INITIAL_VISIBLE_CASES;
+	});
+
+	// Get only root-level suites (those without a parent) after filter
+	let rootSuites = $derived(filteredSuites.filter((s) => !s.parentId));
 
 	// Drag and drop state
 	let draggedTestCase = $state<any | null>(null);
@@ -261,9 +311,21 @@
 		}
 	}
 
-	function openTestCaseModal(testCase: any) {
+	async function openTestCaseModal(testCase: any) {
 		selectedTestCase = testCase;
 		showTestCaseModal = true;
+		modalLoading = true;
+		try {
+			const res = await fetch(`/api/projects/${project.id}/cases/${testCase.id}`);
+			if (res.ok) {
+				const full = await res.json();
+				selectedTestCase = { ...testCase, ...full };
+			}
+		} catch (err) {
+			console.error('Failed to load test case details:', err);
+		} finally {
+			modalLoading = !true;
+		}
 	}
 
 	function requestDeleteTestCase(testCase: any) {
@@ -596,6 +658,18 @@
 				<span>{stats.totalTestCases} test cases</span>
 			</div>
 		</div>
+
+		<div class="relative mt-6">
+			<Search class="absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-surface-500" />
+			<input
+				type="search"
+				placeholder="Search test cases..."
+				class="input w-full pl-10"
+				value={caseSearch}
+				oninput={(e) => handleCaseSearchInput(e.currentTarget.value)}
+				data-testid="cases-search-input"
+			/>
+		</div>
 	</div>
 
 	<div class="grid gap-6 lg:grid-cols-[350px_1fr]">
@@ -659,7 +733,7 @@
 						onDragEnd={handleSuiteDragEnd}
 						onDropOnSuite={handleDropSuiteOnSuite}
 						{draggedSuite}
-						allSuites={project.testSuites}
+						allSuites={filteredSuites}
 						level={0}
 					/>
 				{/each}
@@ -722,7 +796,7 @@
 					{suite}
 					projectId={project.id}
 					{expandedSuites}
-					allSuites={project.testSuites}
+					allSuites={filteredSuites}
 					{creatingTestCase}
 					{newTestCaseTitle}
 					{newTestCaseDescription}
@@ -788,11 +862,11 @@
 						ondragleave={handleDragLeave}
 						onCreate={() => startCreatingTestCase(null)}
 						isOver={dragOverSuite === null && !!draggedTestCase}
-						isEmpty={!project.testCases?.length && creatingTestCase !== 'root'}
+						isEmpty={!filteredUncategorized.length && creatingTestCase !== 'root'}
 						isDragging={!!draggedTestCase}
 					>
 						<div>
-							{#each project.testCases || [] as testCase, index}
+							{#each visibleUncategorized as testCase, index (testCase.id)}
 								<TestCaseInsertionZone
 									ondragover={(e) => handleInsertionDragOver(e, null, index)}
 									ondragleave={handleInsertionDragLeave}
@@ -812,20 +886,40 @@
 									isDragging={draggedTestCase?.id === testCase.id}
 								/>
 							{/each}
-							<TestCaseInsertionZone
-								ondragover={(e) =>
-									handleInsertionDragOver(
-										e,
-										null,
-										project.testCases?.length || 0
-									)}
-								ondragleave={handleInsertionDragLeave}
-								ondrop={(e) =>
-									handleInsertionDrop(e, null, project.testCases?.length || 0)}
-								isOver={dragOverPosition?.suiteId === null &&
-									dragOverPosition?.index === (project.testCases?.length || 0)}
-								isDragging={!!draggedTestCase}
-							/>
+							{#if hasMoreUncategorized}
+								<div class="mt-2">
+									<LoadMoreButton
+										hasMore={hasMoreUncategorized}
+										loading={!true}
+										onLoadMore={() => {
+											uncategorizedVisibleCount = Math.min(
+												uncategorizedVisibleCount + INITIAL_VISIBLE_CASES,
+												filteredUncategorized.length
+											);
+										}}
+									/>
+								</div>
+							{:else}
+								<TestCaseInsertionZone
+									ondragover={(e) =>
+										handleInsertionDragOver(
+											e,
+											null,
+											project.testCases?.length || 0
+										)}
+									ondragleave={handleInsertionDragLeave}
+									ondrop={(e) =>
+										handleInsertionDrop(
+											e,
+											null,
+											project.testCases?.length || 0
+										)}
+									isOver={dragOverPosition?.suiteId === null &&
+										dragOverPosition?.index ===
+											(project.testCases?.length || 0)}
+									isDragging={!!draggedTestCase}
+								/>
+							{/if}
 
 							{#if project.testCases?.length && creatingTestCase !== 'root'}
 								<button
@@ -887,6 +981,12 @@
 						</div>
 
 						<Dialog.Description class="space-y-6">
+							{#if modalLoading}
+								<div class="flex items-center gap-2 text-sm text-surface-600-400">
+									<Loader2 class="h-4 w-4 animate-spin" />
+									Loading details…
+								</div>
+							{/if}
 							{#if selectedTestCase.description}
 								<div>
 									<h3 class="mb-2 font-bold">Description</h3>

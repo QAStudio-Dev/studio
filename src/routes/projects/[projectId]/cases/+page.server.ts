@@ -18,6 +18,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	// 1. Permission changes are rare
 	// 2. The authorization check (lines 51-59) validates access based on fetched data
 	// 3. The risk window is milliseconds
+	// List view only — long text fields load on modal/detail fetch
 	const testCaseListSelect = {
 		id: true,
 		title: true,
@@ -26,10 +27,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		automationStatus: true,
 		suiteId: true,
 		order: true,
-		projectId: true,
-		description: true,
-		preconditions: true,
-		expectedResult: true
+		projectId: true
 	} as const;
 
 	const [project, user] = await Promise.all([
@@ -84,7 +82,6 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 			select: {
 				id: true,
 				name: true,
-				description: true,
 				order: true,
 				projectId: true,
 				parentId: true

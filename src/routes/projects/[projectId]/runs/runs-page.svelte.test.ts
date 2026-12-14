@@ -38,7 +38,7 @@ function runPayload(pageNumber: string) {
 		status: 'COMPLETED',
 		environment: null,
 		description: null,
-		project: { name: 'Demo', key: 'DEMO' },
+		project: { id: 'proj_1', name: 'Demo', key: 'DEMO' },
 		milestone: null,
 		creator: { firstName: 'Ada', email: 'ada@example.com' },
 		stats: { total: 1, passed: 1, failed: 0, blocked: 0, skipped: 0 },
@@ -46,6 +46,28 @@ function runPayload(pageNumber: string) {
 		completedAt: '2026-01-01T00:01:00.000Z'
 	};
 }
+
+const pageData = {
+	user: {
+		id: 'user_1',
+		email: 'ada@example.com',
+		firstName: 'Ada',
+		lastName: 'Lovelace',
+		imageUrl: null,
+		role: 'USER' as const,
+		teamId: null
+	},
+	projects: [{ id: 'proj_1', name: 'Demo', key: 'DEMO' }],
+	userId: 'user_1',
+	csrfToken: 'test-csrf',
+	baseMetaTags: { title: 'QA Studio' },
+	project: { id: 'proj_1', name: 'Demo', key: 'DEMO' },
+	initialRuns: {
+		testRuns: [runPayload('1')],
+		pagination: { total: 40, totalPages: 2, page: 1, limit: 20 }
+	},
+	pageMetaTags: { title: 'Test Runs', description: 'Runs' }
+};
 
 beforeEach(() => {
 	requests.length = 0;
@@ -75,8 +97,15 @@ function listRequests() {
 }
 
 describe('project test runs pagination', () => {
+	it('hydrates from SSR without an initial list fetch', async () => {
+		render(RunsPage, { data: pageData as any });
+
+		await expect.element(page.getByTestId('run-name')).toHaveTextContent('Run page 1');
+		expect(listRequests()).toHaveLength(0);
+	});
+
 	it('requests the next page when pagination is used', async () => {
-		render(RunsPage);
+		render(RunsPage, { data: pageData as any });
 
 		await expect.element(page.getByTestId('run-name')).toHaveTextContent('Run page 1');
 		await expect.element(page.getByTestId('pagination-current')).toHaveTextContent('1');
@@ -92,7 +121,7 @@ describe('project test runs pagination', () => {
 	});
 
 	it('reloads page 1 when a filter changes', async () => {
-		render(RunsPage);
+		render(RunsPage, { data: pageData as any });
 
 		await expect.element(page.getByTestId('pagination-current')).toHaveTextContent('1');
 		await page.getByTestId('pagination-next').click();
