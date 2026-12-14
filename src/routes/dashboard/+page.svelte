@@ -102,8 +102,8 @@
 	{#if user}
 		<!-- Header -->
 		<div class="mb-8" data-testid="dashboard-header">
-			<div class="flex items-start justify-between">
-				<div>
+			<div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+				<div class="min-w-0">
 					<h1 class="mb-2 text-4xl font-bold" data-testid="welcome-heading">
 						{user.firstName ? `Welcome back, ${user.firstName}!` : 'Welcome back!'}
 					</h1>
@@ -328,7 +328,7 @@
 												{/if}
 
 												<div
-													class="flex items-center gap-6 text-sm text-surface-600-400"
+													class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-surface-600-400"
 												>
 													<div class="flex items-center gap-2">
 														<TestTube2 class="h-4 w-4" />
@@ -414,11 +414,11 @@
 					<div
 						class="card border border-primary-500/20 bg-gradient-to-r from-primary-500/10 to-secondary-500/10 p-6"
 					>
-						<div class="flex items-center gap-4">
-							<div class="rounded-lg bg-primary-500 p-3">
+						<div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+							<div class="self-start rounded-lg bg-primary-500 p-3">
 								<Crown class="h-6 w-6 text-white" />
 							</div>
-							<div class="flex-1">
+							<div class="min-w-0 flex-1">
 								<h3 class="mb-1 text-lg font-bold">Unlock Pro Features</h3>
 								<p class="text-sm text-surface-600-400">
 									Unlimited projects · AI-powered failure analysis · Priority
@@ -427,7 +427,7 @@
 							</div>
 							<a
 								href="/teams/new"
-								class="btn preset-filled-primary-500"
+								class="btn shrink-0 preset-filled-primary-500"
 								data-testid="upgrade-to-pro-button"
 							>
 								Upgrade to Pro

@@ -32,6 +32,7 @@
 	import { goto, invalidateAll } from '$app/navigation';
 	import { page } from '$app/stores';
 	import ErrorDisplay from '$lib/components/ErrorDisplay.svelte';
+	import PageSkeleton from '$lib/components/PageSkeleton.svelte';
 	import { isTimeoutError } from '$lib/utils/error-formatter';
 
 	let { data } = $props();
@@ -890,9 +891,7 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 
 	<!-- Test Results List -->
 	{#if loading}
-		<div class="flex items-center justify-center py-20">
-			<Loader2 class="h-8 w-8 animate-spin text-primary-500" />
-		</div>
+		<PageSkeleton rows={5} testId="run-detail-loading" />
 	{:else if testResults.length === 0}
 		<div class="card p-12 text-center">
 			<Play class="mx-auto mb-4 h-16 w-16 text-surface-400" />

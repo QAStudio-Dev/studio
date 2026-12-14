@@ -37,7 +37,7 @@
 	let childSuites = $derived(allSuites.filter((s) => s.parentId === suite.id));
 
 	// Calculate indentation based on nesting level using inline style
-	let indentStyle = $derived(`padding-left: ${level * 1.5}rem`);
+	let indentStyle = $derived(`padding-left: ${Math.min(level, 4) * 1.25}rem`);
 
 	// State for drag over this suite
 	let isDragOver = $state(false);

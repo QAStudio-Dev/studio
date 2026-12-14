@@ -10,11 +10,11 @@
 		Clock,
 		AlertCircle,
 		ChevronLeft,
-		ChevronRight,
-		Loader2
+		ChevronRight
 	} from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import { page as pageStore } from '$app/stores';
+	import PageSkeleton from '$lib/components/PageSkeleton.svelte';
 
 	let { data } = $props();
 
@@ -257,9 +257,7 @@
 
 	<!-- Test Runs List -->
 	{#if loading}
-		<div class="flex items-center justify-center py-20" data-testid="runs-loading">
-			<Loader2 class="h-8 w-8 animate-spin text-primary-500" />
-		</div>
+		<PageSkeleton rows={4} testId="runs-loading" />
 	{:else if testRuns.length === 0}
 		<div class="card p-12 text-center" data-testid="no-runs-empty-state">
 			<Play class="mx-auto mb-4 h-16 w-16 text-surface-400" />

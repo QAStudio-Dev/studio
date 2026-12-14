@@ -655,17 +655,17 @@
 <div class="container mx-auto max-w-7xl px-4 py-8">
 	<!-- Header -->
 	<div class="mb-8">
-		<div class="flex items-start justify-between">
-			<div>
-				<div class="mb-2 flex items-center gap-3">
-					<h1 class="text-4xl font-bold">{project.name}</h1>
+		<div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+			<div class="min-w-0">
+				<div class="mb-2 flex flex-wrap items-center gap-3">
+					<h1 class="text-4xl font-bold break-words">{project.name}</h1>
 					<span class="badge preset-filled-surface-500">{project.key}</span>
 				</div>
 				{#if project.description}
 					<p class="text-lg text-surface-600-400">{project.description}</p>
 				{/if}
 			</div>
-			<div>
+			<div class="shrink-0">
 				<a href="/projects/{project.id}/runs" class="btn preset-filled-primary-500">
 					<Play class="mr-2 h-4 w-4" />
 					View Test Runs
@@ -674,7 +674,7 @@
 		</div>
 
 		<!-- Stats -->
-		<div class="mt-6 flex items-center gap-6 text-sm text-surface-600-400">
+		<div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-surface-600-400">
 			<div class="flex items-center gap-2">
 				<FolderOpen class="h-4 w-4" />
 				<span>{stats.totalSuites} suites</span>
@@ -987,13 +987,15 @@
 			>
 				{#if selectedTestCase}
 					<div class="mb-6">
-						<div class="mb-4 flex items-start justify-between">
-							<div class="flex-1">
-								<Dialog.Title class="mb-2 flex items-center gap-3">
-									<TestTube2 class="h-6 w-6 text-primary-500" />
-									<h2 class="text-2xl font-bold">{selectedTestCase.title}</h2>
+						<div class="mb-4 flex items-start justify-between gap-3">
+							<div class="min-w-0 flex-1">
+								<Dialog.Title class="mb-2 flex items-start gap-3">
+									<TestTube2 class="mt-1 h-6 w-6 shrink-0 text-primary-500" />
+									<h2 class="text-2xl font-bold break-words">
+										{selectedTestCase.title}
+									</h2>
 								</Dialog.Title>
-								<div class="flex items-center gap-3">
+								<div class="flex flex-wrap items-center gap-3">
 									<span
 										class="badge {getPriorityColor(selectedTestCase.priority)}"
 									>

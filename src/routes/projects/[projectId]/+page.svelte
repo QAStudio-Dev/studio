@@ -193,10 +193,12 @@
 <div class="container mx-auto max-w-7xl px-4 py-8" data-testid="project-detail-page">
 	<!-- Header -->
 	<div class="mb-8" data-testid="project-header">
-		<div class="flex items-start justify-between">
-			<div class="flex-1">
-				<div class="mb-2 flex items-center gap-3">
-					<h1 class="text-4xl font-bold" data-testid="project-name">{project.name}</h1>
+		<div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+			<div class="min-w-0 flex-1">
+				<div class="mb-2 flex flex-wrap items-center gap-3">
+					<h1 class="text-4xl font-bold break-words" data-testid="project-name">
+						{project.name}
+					</h1>
 					<span class="badge preset-filled-surface-500" data-testid="project-key"
 						>{project.key}</span
 					>
@@ -207,7 +209,7 @@
 					</p>
 				{/if}
 			</div>
-			<div class="flex items-center gap-2">
+			<div class="flex shrink-0 flex-wrap items-center gap-2">
 				<button
 					onclick={openEditModal}
 					class="btn flex items-center gap-2 preset-filled-primary-500"
@@ -359,19 +361,23 @@
 							class="block rounded-container border border-surface-200-800 p-4 transition-colors hover:bg-surface-100-900"
 							data-testid="recent-run-item"
 						>
-							<div class="mb-2 flex items-center justify-between">
-								<h3 class="font-medium" data-testid="run-name">{run.name}</h3>
+							<div
+								class="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+							>
+								<h3 class="min-w-0 font-medium break-words" data-testid="run-name">
+									{run.name}
+								</h3>
 								<span
-									class="badge {getStatusBgColor(run.status)} {getStatusColor(
+									class="badge shrink-0 self-start {getStatusBgColor(
 										run.status
-									)}"
+									)} {getStatusColor(run.status)}"
 									data-testid="run-status"
 								>
 									{run.status}
 								</span>
 							</div>
 							<div
-								class="flex items-center gap-4 text-sm text-surface-600-400"
+								class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-surface-600-400"
 								data-testid="run-metadata"
 							>
 								{#if run.environment}

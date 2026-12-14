@@ -7,13 +7,13 @@
 		CheckCircle2,
 		XCircle,
 		Play,
-		Loader2,
 		Calendar,
 		BarChart3,
 		RefreshCw
 	} from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
+	import PageSkeleton from '$lib/components/PageSkeleton.svelte';
 	import {
 		selectedProject,
 		setSelectedProject,
@@ -265,9 +265,7 @@
 		</div>
 
 		{#if loading}
-			<div class="flex items-center justify-center py-20">
-				<Loader2 class="h-8 w-8 animate-spin text-primary-500" />
-			</div>
+			<PageSkeleton rows={5} testId="reports-loading" />
 		{:else if error}
 			<!-- Error State -->
 			<div class="mx-auto max-w-2xl card p-12 text-center">
