@@ -1,17 +1,10 @@
 /**
- * Nested step depth for Prisma. TestStepsViewer renders one child level only.
+ * Nested step depth for Prisma. TestStepsViewer renders nested childSteps recursively.
  */
 import type { Prisma } from '$prisma/client';
 
-export const testResultStepsInclude = {
-	where: { parentStepId: null },
-	orderBy: { stepNumber: 'asc' as const },
-	include: {
-		childSteps: {
-			orderBy: { stepNumber: 'asc' as const }
-		}
-	}
-} as const;
+/** Root + this many nested childSteps levels (grandchildren, etc.). */
+export const TEST_STEP_NESTING_DEPTH = 3;
 
 const testStepFieldsSelect = {
 	id: true,
@@ -25,14 +18,41 @@ const testStepFieldsSelect = {
 	location: true
 } satisfies Prisma.TestStepResultSelect;
 
-export const testResultStepsSelect = {
-	where: { parentStepId: null },
-	orderBy: { stepNumber: 'asc' as const },
-	select: {
+function buildStepSelect(depth: number): Prisma.TestStepResultSelect {
+	if (depth <= 0) {
+		return { ...testStepFieldsSelect };
+	}
+	return {
 		...testStepFieldsSelect,
 		childSteps: {
 			orderBy: { stepNumber: 'asc' as const },
-			select: testStepFieldsSelect
+			select: buildStepSelect(depth - 1)
+		}
+	};
+}
+
+export const testResultStepsInclude = {
+	where: { parentStepId: null },
+	orderBy: { stepNumber: 'asc' as const },
+	include: {
+		childSteps: {
+			orderBy: { stepNumber: 'asc' as const },
+			include: {
+				childSteps: {
+					orderBy: { stepNumber: 'asc' as const },
+					include: {
+						childSteps: {
+							orderBy: { stepNumber: 'asc' as const }
+						}
+					}
+				}
+			}
 		}
 	}
+} as const;
+
+export const testResultStepsSelect = {
+	where: { parentStepId: null },
+	orderBy: { stepNumber: 'asc' as const },
+	select: buildStepSelect(TEST_STEP_NESTING_DEPTH)
 } as const;

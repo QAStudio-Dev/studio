@@ -1,11 +1,11 @@
 <script lang="ts">
-	import { FolderOpen, Plus } from '@lucide/svelte';
+	import { FolderOpen, Loader2, Plus } from '@lucide/svelte';
 	import DraggableTestCase from './DraggableTestCase.svelte';
 	import TestCaseDropZone from './TestCaseDropZone.svelte';
 	import TestCaseInsertionZone from './TestCaseInsertionZone.svelte';
 	import LoadMoreButton from './LoadMoreButton.svelte';
 
-	const INITIAL_VISIBLE_CASES = 50;
+	const PAGE_SIZE = 50;
 
 	interface Props {
 		suite: any;
@@ -33,6 +33,7 @@
 		onOpenModal: (testCase: any) => void;
 		onDelete?: (testCase: any) => void;
 		level?: number;
+		searchQuery?: string;
 	}
 
 	let {
@@ -60,26 +61,77 @@
 		onInsertionDrop,
 		onOpenModal,
 		onDelete,
-		level = 0
+		level = 0,
+		searchQuery = ''
 	}: Props = $props();
 
 	let isExpanded = $derived(expandedSuites.has(suite.id));
 	let childSuites = $derived(allSuites.filter((s) => s.parentId === suite.id));
-	let indentStyle = $derived(`margin-left: ${level * 2}rem`);
+	let indentStyle = $derived(`margin-left: ${Math.min(level, 4) * 1.5}rem`);
 
-	let visibleCaseCount = $state(INITIAL_VISIBLE_CASES);
+	let page = $state(0);
+	let loadingCases = $state(!true);
+	let fetchError = $state<string | null>(null);
+	let lastFetchKey = $state('');
+
 	let allCases = $derived(suite.testCases || []);
-	let visibleCases = $derived(allCases.slice(0, visibleCaseCount));
-	let hasMoreCases = $derived(allCases.length > visibleCaseCount);
+	let total = $derived(Number(suite.caseCount ?? suite.testCases?.length ?? 0));
+	let hasMoreCases = $derived(allCases.length < total);
+	let fetchKey = $derived(`${suite.id}::${searchQuery}`);
 
 	$effect(() => {
-		// Reset window only when switching suites (keep loaded pages across list mutations)
-		suite.id;
-		visibleCaseCount = INITIAL_VISIBLE_CASES;
+		if (!isExpanded) return;
+		if (loadingCases) return;
+		if (lastFetchKey === fetchKey && page > 0) return;
+		lastFetchKey = fetchKey;
+		page = 0;
+		fetchError = null;
+		if (searchQuery) {
+			suite.testCases = [];
+		}
+		void fetchPage(1);
 	});
 
+	async function fetchPage(nextPage: number) {
+		loadingCases = true;
+		fetchError = null;
+		try {
+			const params = new URLSearchParams({
+				page: String(nextPage),
+				limit: String(PAGE_SIZE),
+				fields: 'list',
+				suiteId: suite.id
+			});
+			if (searchQuery) params.set('search', searchQuery);
+
+			const res = await fetch(`/api/projects/${projectId}/cases?${params}`);
+			if (!res.ok) throw new Error('Failed to load test cases');
+			const body = await res.json();
+			const rows = body.data || [];
+			total = body.pagination?.total ?? rows.length;
+
+			if (nextPage === 1) {
+				suite.testCases = rows;
+			} else {
+				const existingIds = new Set((suite.testCases || []).map((c: any) => c.id));
+				suite.testCases = [
+					...(suite.testCases || []),
+					...rows.filter((c: any) => !existingIds.has(c.id))
+				];
+			}
+			page = nextPage;
+			suite.caseCount = body.pagination?.total ?? rows.length;
+		} catch (err) {
+			console.error(err);
+			fetchError = 'Failed to load test cases';
+		} finally {
+			loadingCases = !true;
+		}
+	}
+
 	function loadMoreCases() {
-		visibleCaseCount = Math.min(visibleCaseCount + INITIAL_VISIBLE_CASES, allCases.length);
+		if (loadingCases || !hasMoreCases) return;
+		void fetchPage(page + 1);
 	}
 </script>
 
@@ -88,8 +140,8 @@
 		<h3 class="mb-4 flex items-center gap-2 text-lg font-bold">
 			<FolderOpen class="h-5 w-5 text-primary-500" />
 			{suite.name}
-			{#if allCases.length}
-				<span class="text-sm font-normal text-surface-500">({allCases.length})</span>
+			{#if total}
+				<span class="text-sm font-normal text-surface-500">({total})</span>
 			{/if}
 		</h3>
 
@@ -128,58 +180,76 @@
 			ondragleave={onDragLeave}
 			onCreate={() => onStartCreatingTestCase(suite.id)}
 			isOver={dragOverSuite === suite.id && !!draggedTestCase}
-			isEmpty={!allCases.length && creatingTestCase !== suite.id}
+			isEmpty={!allCases.length && creatingTestCase !== suite.id && !loadingCases}
 			isDragging={!!draggedTestCase}
 		>
 			<div>
-				{#each visibleCases as testCase, index (testCase.id)}
-					<TestCaseInsertionZone
-						ondragover={(e) => onInsertionDragOver(e, suite.id, index)}
-						ondragleave={onInsertionDragLeave}
-						ondrop={(e) => onInsertionDrop(e, suite.id, index)}
-						isOver={dragOverPosition?.suiteId === suite.id &&
-							dragOverPosition?.index === index}
-						isDragging={!!draggedTestCase && draggedTestCase.id !== testCase.id}
-					/>
-					<DraggableTestCase
-						{testCase}
-						{projectId}
-						{onDragStart}
-						{onDragEnd}
-						{onOpenModal}
-						{onDelete}
-						isDragging={draggedTestCase?.id === testCase.id}
-					/>
-				{/each}
-				{#if !hasMoreCases}
-					<TestCaseInsertionZone
-						ondragover={(e) => onInsertionDragOver(e, suite.id, allCases.length)}
-						ondragleave={onInsertionDragLeave}
-						ondrop={(e) => onInsertionDrop(e, suite.id, allCases.length)}
-						isOver={dragOverPosition?.suiteId === suite.id &&
-							dragOverPosition?.index === allCases.length}
-						isDragging={!!draggedTestCase}
-					/>
-				{/if}
-
-				{#if hasMoreCases}
-					<div class="mt-2">
-						<LoadMoreButton
-							hasMore={hasMoreCases}
-							loading={!true}
-							onLoadMore={loadMoreCases}
-						/>
+				{#if loadingCases && page === 0}
+					<div class="flex items-center gap-2 py-4 text-sm text-surface-600-400">
+						<Loader2 class="h-4 w-4 animate-spin" />
+						Loading test cases…
 					</div>
-				{/if}
+				{:else if fetchError}
+					<div class="rounded-container border border-error-500/30 bg-error-500/10 p-3">
+						<p class="mb-2 text-sm text-error-600-400">{fetchError}</p>
+						<button
+							type="button"
+							class="btn preset-outlined-error-500 btn-sm"
+							onclick={() => fetchPage(1)}
+						>
+							Retry
+						</button>
+					</div>
+				{:else}
+					{#each allCases as testCase, index (testCase.id)}
+						<TestCaseInsertionZone
+							ondragover={(e) => onInsertionDragOver(e, suite.id, index)}
+							ondragleave={onInsertionDragLeave}
+							ondrop={(e) => onInsertionDrop(e, suite.id, index)}
+							isOver={dragOverPosition?.suiteId === suite.id &&
+								dragOverPosition?.index === index}
+							isDragging={!!draggedTestCase && draggedTestCase.id !== testCase.id}
+						/>
+						<DraggableTestCase
+							{testCase}
+							{projectId}
+							{onDragStart}
+							{onDragEnd}
+							{onOpenModal}
+							{onDelete}
+							isDragging={draggedTestCase?.id === testCase.id}
+						/>
+					{/each}
+					{#if !hasMoreCases}
+						<TestCaseInsertionZone
+							ondragover={(e) => onInsertionDragOver(e, suite.id, allCases.length)}
+							ondragleave={onInsertionDragLeave}
+							ondrop={(e) => onInsertionDrop(e, suite.id, allCases.length)}
+							isOver={dragOverPosition?.suiteId === suite.id &&
+								dragOverPosition?.index === allCases.length}
+							isDragging={!!draggedTestCase}
+						/>
+					{/if}
 
-				{#if allCases.length && creatingTestCase !== suite.id}
-					<button
-						onclick={() => onStartCreatingTestCase(suite.id)}
-						class="mt-1 flex w-full items-center justify-center gap-2 rounded-base p-2 text-sm text-surface-600-400 transition-colors hover:bg-surface-100-900 hover:text-primary-500"
-					>
-						<Plus class="h-4 w-4" />
-						<span>Add test case</span>
-					</button>
+					{#if hasMoreCases}
+						<div class="mt-2">
+							<LoadMoreButton
+								hasMore={hasMoreCases}
+								loading={loadingCases}
+								onLoadMore={loadMoreCases}
+							/>
+						</div>
+					{/if}
+
+					{#if allCases.length && creatingTestCase !== suite.id}
+						<button
+							onclick={() => onStartCreatingTestCase(suite.id)}
+							class="mt-1 flex w-full items-center justify-center gap-2 rounded-base p-2 text-sm text-surface-600-400 transition-colors hover:bg-surface-100-900 hover:text-primary-500"
+						>
+							<Plus class="h-4 w-4" />
+							<span>Add test case</span>
+						</button>
+					{/if}
 				{/if}
 			</div>
 		</TestCaseDropZone>
@@ -212,6 +282,7 @@
 			{onInsertionDrop}
 			{onOpenModal}
 			{onDelete}
+			{searchQuery}
 			level={level + 1}
 		/>
 	{/each}

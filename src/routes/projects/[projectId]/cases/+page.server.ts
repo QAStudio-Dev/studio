@@ -5,6 +5,8 @@ import { sanitizeForMeta } from '$lib/utils/sanitize-meta';
 import { hasProjectAccess } from '$lib/server/access-control';
 import type { PageMetaTags } from '$lib/types/meta';
 
+const UNCATEGORIZED_PAGE_SIZE = 50;
+
 export const load: PageServerLoad = async ({ params, locals }) => {
 	const userId = locals.userId;
 
@@ -12,12 +14,6 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		throw redirect(302, '/login');
 	}
 
-	// Execute auth checks in parallel
-	// Note: Parallel execution provides better performance but has a theoretical race condition
-	// if user permissions change between queries. This is acceptable for this use case as:
-	// 1. Permission changes are rare
-	// 2. The authorization check (lines 51-59) validates access based on fetched data
-	// 3. The risk window is milliseconds
 	// List view only — long text fields load on modal/detail fetch
 	const testCaseListSelect = {
 		id: true,
@@ -66,68 +62,56 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		throw error(401, { message: 'User not found' });
 	}
 
-	// Check access: user must be creator or team member
 	if (!hasProjectAccess(project, user)) {
 		throw error(403, {
 			message: 'You do not have access to this project'
 		});
 	}
 
-	// Fetch test data and stats in parallel with optimized queries
-	const [testSuites, allTestCases, totalTestRuns] = await Promise.all([
-		// Fetch test suites without nested test cases to avoid N+1
-		db.testSuite.findMany({
-			where: { projectId: project.id },
-			orderBy: { order: 'asc' },
-			select: {
-				id: true,
-				name: true,
-				order: true,
-				projectId: true,
-				parentId: true
-			}
-		}),
-		db.testCase.findMany({
-			where: { projectId: project.id },
-			orderBy: { order: 'asc' },
-			select: testCaseListSelect
-		}),
-		// Only count test runs (we derive the other counts from fetched data)
-		db.testRun.count({ where: { projectId: project.id } })
-	]);
+	const [testSuites, caseCounts, uncategorizedCases, totalTestCases, totalTestRuns] =
+		await Promise.all([
+			db.testSuite.findMany({
+				where: { projectId: project.id },
+				orderBy: { order: 'asc' },
+				select: {
+					id: true,
+					name: true,
+					order: true,
+					projectId: true,
+					parentId: true
+				}
+			}),
+			db.testCase.groupBy({
+				by: ['suiteId'],
+				where: { projectId: project.id },
+				_count: { _all: true }
+			}),
+			db.testCase.findMany({
+				where: { projectId: project.id, suiteId: null },
+				orderBy: { order: 'asc' },
+				take: UNCATEGORIZED_PAGE_SIZE,
+				select: testCaseListSelect
+			}),
+			db.testCase.count({ where: { projectId: project.id } }),
+			db.testRun.count({ where: { projectId: project.id } })
+		]);
 
-	// Separate test cases by suite assignment in a single pass
-	// Note: Order is preserved - test cases are already sorted by 'order' ASC,
-	// and Map insertion maintains order, so each suite's cases remain sorted
-	const testCasesBySuite = new Map<string, typeof allTestCases>();
-	const testCasesWithoutSuite: typeof allTestCases = [];
-
-	for (const testCase of allTestCases) {
-		if (testCase.suiteId) {
-			// Group cases that belong to a suite
-			if (!testCasesBySuite.has(testCase.suiteId)) {
-				testCasesBySuite.set(testCase.suiteId, []);
-			}
-			// Safe to use non-null assertion: we just ensured the array exists
-			const cases = testCasesBySuite.get(testCase.suiteId);
-			if (cases) {
-				cases.push(testCase);
-			}
-		} else {
-			// Collect cases without a suite
-			testCasesWithoutSuite.push(testCase);
-		}
+	const countsBySuite = new Map<string | null, number>();
+	for (const row of caseCounts) {
+		countsBySuite.set(row.suiteId, row._count._all);
 	}
 
-	// Attach test cases to their respective suites
-	const testSuitesWithCases = testSuites.map((suite) => ({
+	const uncategorizedCount = countsBySuite.get(null) ?? 0;
+
+	const testSuitesWithCounts = testSuites.map((suite) => ({
 		...suite,
-		testCases: testCasesBySuite.get(suite.id) || []
+		caseCount: countsBySuite.get(suite.id) ?? 0,
+		// Cases load on expand via GET /api/projects/:id/cases
+		testCases: [] as typeof uncategorizedCases
 	}));
 
-	// Derive counts from fetched data to avoid redundant queries
 	const stats = {
-		totalTestCases: allTestCases.length,
+		totalTestCases,
 		totalTestRuns,
 		totalSuites: testSuites.length
 	};
@@ -140,10 +124,12 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	return {
 		project: {
 			...project,
-			testSuites: testSuitesWithCases,
-			testCases: testCasesWithoutSuite
+			testSuites: testSuitesWithCounts,
+			testCases: uncategorizedCases
 		},
 		stats,
+		uncategorizedCount,
+		uncategorizedHasMore: uncategorizedCases.length < uncategorizedCount,
 		currentUser: user,
 		pageMetaTags
 	};

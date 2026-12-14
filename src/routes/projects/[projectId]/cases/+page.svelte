@@ -30,6 +30,7 @@
 
 	let { data } = $props();
 	let { project, stats } = $derived(data);
+	let uncategorizedCount = $derived(data.uncategorizedCount ?? project.testCases?.length ?? 0);
 
 	// Set this project as selected when page loads
 	$effect(() => {
@@ -45,18 +46,19 @@
 	// State - Initialize expanded suites
 	let expandedSuites = $state<Set<string>>(new Set());
 	let creatingTestCase = $state<string | null>(null); // suiteId or 'root'
-	let creatingSuite = $state(false);
+	let creatingSuite = $state(!true);
 	let selectedTestCase = $state<any | null>(null);
-	let showTestCaseModal = $state(false);
-	let showDeleteConfirm = $state(false);
+	let showTestCaseModal = $state(!true);
+	let showDeleteConfirm = $state(!true);
 	let testCaseToDelete = $state<any | null>(null);
-	let deleting = $state(false);
+	let deleting = $state(!true);
 
 	// Search / filter (client-side over SSR payload)
 	let caseSearch = $state('');
 	let caseSearchDebounced = $state('');
 	let caseSearchDebounce: ReturnType<typeof setTimeout> | null = null;
 	let modalLoading = $state(!true);
+	let modalError = $state<string | null>(null);
 
 	function handleCaseSearchInput(value: string) {
 		caseSearch = value;
@@ -74,38 +76,73 @@
 	function suiteMatchesSearch(suite: any, query: string, allSuites: any[]): boolean {
 		if (!query) return true;
 		if ((suite.name || '').toLowerCase().includes(query)) return true;
-		if ((suite.testCases || []).some((tc: any) => caseMatchesSearch(tc, query))) return true;
+		// Keep parent suites that have a matching child name so the tree stays usable while
+		// case-title matches are loaded via the cases API on expand.
 		return allSuites
 			.filter((s) => s.parentId === suite.id)
 			.some((child) => suiteMatchesSearch(child, query, allSuites));
 	}
 
-	function filterCases(cases: any[] | undefined, query: string) {
-		if (!query) return cases || [];
-		return (cases || []).filter((tc) => caseMatchesSearch(tc, query));
-	}
-
-	// Suites for tree: when searching, only suites with matches (or matching name)
+	// Suites for tree: filter by suite name when searching (cases load via API)
 	let filteredSuites = $derived.by(() => {
 		const query = caseSearchDebounced;
-		const suites = project.testSuites.map((suite) => ({
-			...suite,
-			testCases: filterCases(suite.testCases, query)
-		}));
-		if (!query) return suites;
-		return suites.filter((suite) => suiteMatchesSearch(suite, query, project.testSuites));
+		if (!query) return project.testSuites;
+		return project.testSuites.filter((suite) =>
+			suiteMatchesSearch(suite, query, project.testSuites)
+		);
 	});
 
-	let filteredUncategorized = $derived(filterCases(project.testCases, caseSearchDebounced));
+	const PAGE_SIZE = 50;
+	let uncategorizedPage = $state(1);
+	let uncategorizedTotal = $state(0);
+	let uncategorizedLoading = $state(!true);
+	let uncategorizedHasMore = $derived((project.testCases?.length || 0) < uncategorizedTotal);
 
-	const INITIAL_VISIBLE_CASES = 50;
-	let uncategorizedVisibleCount = $state(INITIAL_VISIBLE_CASES);
-	let visibleUncategorized = $derived(filteredUncategorized.slice(0, uncategorizedVisibleCount));
-	let hasMoreUncategorized = $derived(filteredUncategorized.length > uncategorizedVisibleCount);
 	$effect(() => {
-		filteredUncategorized.length;
-		uncategorizedVisibleCount = INITIAL_VISIBLE_CASES;
+		uncategorizedTotal = Number(data.uncategorizedCount ?? project.testCases?.length ?? 0);
+		uncategorizedPage = 1;
 	});
+
+	$effect(() => {
+		// Refetch uncategorized when search changes and root is expanded
+		void caseSearchDebounced;
+		if (!expandedSuites.has('root')) return;
+		uncategorizedPage = 0;
+		void loadUncategorizedPage(1, true);
+	});
+
+	async function loadUncategorizedPage(nextPage: number, replace = !true) {
+		uncategorizedLoading = true;
+		try {
+			const params = new URLSearchParams({
+				page: String(nextPage),
+				limit: String(PAGE_SIZE),
+				fields: 'list',
+				suiteId: '__none__'
+			});
+			if (caseSearchDebounced) params.set('search', caseSearchDebounced);
+			const res = await fetch(`/api/projects/${project.id}/cases?${params}`);
+			if (!res.ok) throw new Error('Failed to load uncategorized cases');
+			const body = await res.json();
+			const rows = body.data || [];
+			uncategorizedTotal = body.pagination?.total ?? rows.length;
+			if (replace || nextPage === 1) {
+				project.testCases = rows;
+			} else {
+				const existingIds = new Set((project.testCases || []).map((c: any) => c.id));
+				project.testCases = [
+					...(project.testCases || []),
+					...rows.filter((c: any) => !existingIds.has(c.id))
+				];
+			}
+			uncategorizedPage = nextPage;
+		} catch (err) {
+			console.error(err);
+			toastError('Failed to load uncategorized cases');
+		} finally {
+			uncategorizedLoading = !true;
+		}
+	}
 
 	// Get only root-level suites (those without a parent) after filter
 	let rootSuites = $derived(filteredSuites.filter((s) => !s.parentId));
@@ -120,14 +157,14 @@
 	// New test case form
 	let newTestCaseTitle = $state('');
 	let newTestCaseDescription = $state('');
-	let loading = $state(false);
+	let loading = $state(!true);
 
 	// New suite form
 	let newSuiteName = $state('');
 	let newSuiteDescription = $state('');
 	let newSuiteParentId = $state<string | null>(null);
 
-	function toggleSuite(suiteId: string, forceToggle = false) {
+	function toggleSuite(suiteId: string, forceToggle = !true) {
 		if (expandedSuites.has(suiteId) && !forceToggle) {
 			// Suite is already expanded - scroll to it instead of collapsing
 			const element = document.getElementById(`suite-${suiteId}`);
@@ -142,6 +179,10 @@
 			// Suite is collapsed - expand it
 			expandedSuites.add(suiteId);
 			expandedSuites = new Set(expandedSuites);
+
+			if (suiteId === 'root' && caseSearchDebounced) {
+				void loadUncategorizedPage(1, true);
+			}
 
 			// Wait for DOM to update, then scroll to it
 			setTimeout(() => {
@@ -220,9 +261,11 @@
 			const suite = project.testSuites.find((s) => s.id === suiteId);
 			if (suite) {
 				suite.testCases = [...(suite.testCases || []), optimisticTestCase as any];
+				suite.caseCount = (suite.caseCount ?? 0) + 1;
 			}
 		} else {
 			project.testCases = [...(project.testCases || []), optimisticTestCase as any];
+			uncategorizedTotal += 1;
 		}
 		project = { ...project };
 
@@ -286,7 +329,7 @@
 	}
 
 	function cancelCreatingSuite() {
-		creatingSuite = false;
+		creatingSuite = !true;
 	}
 
 	async function handleCreateSuite(event?: Event) {
@@ -308,12 +351,12 @@
 			if (!res.ok) throw new Error('Failed to create suite');
 
 			await invalidateAll();
-			creatingSuite = false;
+			creatingSuite = !true;
 		} catch (err) {
 			console.error(err);
 			toastError('Failed to create suite');
 		} finally {
-			loading = false;
+			loading = !true;
 		}
 	}
 
@@ -324,6 +367,7 @@
 		selectedTestCase = testCase;
 		showTestCaseModal = true;
 		modalLoading = true;
+		modalError = null;
 		try {
 			const res = await fetch(`/api/projects/${project.id}/cases/${testCase.id}`);
 			if (loadId !== modalLoadId) return;
@@ -331,10 +375,13 @@
 				const full = await res.json();
 				if (loadId !== modalLoadId) return;
 				selectedTestCase = { ...testCase, ...full };
+			} else {
+				modalError = 'Failed to load test case details. Please try again.';
 			}
 		} catch (err) {
 			if (loadId !== modalLoadId) return;
 			console.error('Failed to load test case details:', err);
+			modalError = 'Failed to load test case details. Please try again.';
 		} finally {
 			if (loadId === modalLoadId) modalLoading = !true;
 		}
@@ -354,9 +401,11 @@
 			const suite = project.testSuites.find((s) => s.id === suiteId);
 			if (suite) {
 				suite.testCases = suite.testCases?.filter((tc) => tc.id !== testCaseId) || [];
+				suite.caseCount = Math.max(0, (suite.caseCount ?? 1) - 1);
 			}
 		} else {
 			project.testCases = project.testCases?.filter((tc) => tc.id !== testCaseId) || [];
+			uncategorizedTotal = Math.max(0, uncategorizedTotal - 1);
 		}
 		project = { ...project };
 	}
@@ -378,7 +427,7 @@
 			}
 
 			removeTestCaseFromProject(testCaseId, suiteId ?? null);
-			showDeleteConfirm = false;
+			showDeleteConfirm = !true;
 			testCaseToDelete = null;
 			void invalidateAll();
 		} catch (err) {
@@ -388,7 +437,7 @@
 					(err instanceof Error ? err.message : 'Unknown error')
 			);
 		} finally {
-			deleting = false;
+			deleting = !true;
 		}
 	}
 
@@ -796,7 +845,7 @@
 					<span
 						class="flex-shrink-0 rounded-full bg-gray-200 px-1.5 py-0.5 text-[10px] font-medium dark:bg-gray-700"
 					>
-						{project.testCases?.length || 0}
+						{uncategorizedTotal}
 					</span>
 				</button>
 			</div>
@@ -843,6 +892,7 @@
 					onInsertionDrop={handleInsertionDrop}
 					onOpenModal={openTestCaseModal}
 					onDelete={requestDeleteTestCase}
+					searchQuery={caseSearchDebounced}
 				/>
 			{/each}
 
@@ -852,6 +902,11 @@
 					<h3 class="mb-4 flex items-center gap-2 text-lg font-bold">
 						<FolderOpen class="h-5 w-5 text-surface-500" />
 						Uncategorized
+						{#if uncategorizedTotal}
+							<span class="text-sm font-normal text-surface-500"
+								>({uncategorizedTotal})</span
+							>
+						{/if}
 					</h3>
 
 					{#if creatingTestCase === 'root'}
@@ -888,11 +943,21 @@
 						ondragleave={handleDragLeave}
 						onCreate={() => startCreatingTestCase(null)}
 						isOver={dragOverSuite === null && !!draggedTestCase}
-						isEmpty={!filteredUncategorized.length && creatingTestCase !== 'root'}
+						isEmpty={!project.testCases?.length &&
+							creatingTestCase !== 'root' &&
+							!uncategorizedLoading}
 						isDragging={!!draggedTestCase}
 					>
 						<div>
-							{#each visibleUncategorized as testCase, index (testCase.id)}
+							{#if uncategorizedLoading && uncategorizedPage <= 1 && !project.testCases?.length}
+								<div
+									class="flex items-center gap-2 py-4 text-sm text-surface-600-400"
+								>
+									<Loader2 class="h-4 w-4 animate-spin" />
+									Loading test cases…
+								</div>
+							{/if}
+							{#each project.testCases || [] as testCase, index (testCase.id)}
 								<TestCaseInsertionZone
 									ondragover={(e) => handleInsertionDragOver(e, null, index)}
 									ondragleave={handleInsertionDragLeave}
@@ -912,17 +977,13 @@
 									isDragging={draggedTestCase?.id === testCase.id}
 								/>
 							{/each}
-							{#if hasMoreUncategorized}
+							{#if uncategorizedHasMore}
 								<div class="mt-2">
 									<LoadMoreButton
-										hasMore={hasMoreUncategorized}
-										loading={!true}
-										onLoadMore={() => {
-											uncategorizedVisibleCount = Math.min(
-												uncategorizedVisibleCount + INITIAL_VISIBLE_CASES,
-												filteredUncategorized.length
-											);
-										}}
+										hasMore={uncategorizedHasMore}
+										loading={uncategorizedLoading}
+										onLoadMore={() =>
+											loadUncategorizedPage(uncategorizedPage + 1)}
 									/>
 								</div>
 							{:else}
@@ -1020,6 +1081,20 @@
 									<Loader2 class="h-4 w-4 animate-spin" />
 									Loading details…
 								</div>
+							{:else if modalError}
+								<div
+									class="rounded-container border border-error-500/30 bg-error-500/10 p-4"
+									data-testid="quick-view-error"
+								>
+									<p class="mb-3 text-sm text-error-600-400">{modalError}</p>
+									<button
+										type="button"
+										class="btn preset-outlined-error-500 btn-sm"
+										onclick={() => openTestCaseModal(selectedTestCase)}
+									>
+										Retry
+									</button>
+								</div>
 							{/if}
 							{#if selectedTestCase.description}
 								<div>
@@ -1080,7 +1155,7 @@
 		aria-labelledby="delete-test-case-list-modal-title"
 		onkeydown={(e) => {
 			if (e.key === 'Escape' && !deleting) {
-				showDeleteConfirm = false;
+				showDeleteConfirm = !true;
 				testCaseToDelete = null;
 			}
 		}}
@@ -1103,7 +1178,7 @@
 					type="button"
 					class="btn preset-outlined-surface-500"
 					onclick={() => {
-						showDeleteConfirm = false;
+						showDeleteConfirm = !true;
 						testCaseToDelete = null;
 					}}
 					disabled={deleting}

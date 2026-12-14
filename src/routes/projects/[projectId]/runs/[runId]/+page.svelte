@@ -94,7 +94,7 @@
 		generatedAt?: Date;
 		cached?: boolean;
 	} | null>(null);
-	let loadingSummary = $state(false);
+	let loadingSummary = $state(!true);
 
 	// Trace analysis
 	let traceAnalyses = $state<Map<string, any>>(new Map());
@@ -127,16 +127,20 @@
 		TestAnalysisDisplayCmp = analysis.default;
 	}
 
+	function heavyResultComponentsReady() {
+		return !!(AttachmentViewerCmp && TestStepsViewerCmp && TestAnalysisDisplayCmp);
+	}
+
 	// Jira integration
-	let showJiraModal = $state(false);
+	let showJiraModal = $state(!true);
 	let jiraModalTestCaseId = $state<string | undefined>(undefined);
 	let jiraModalTestResultId = $state<string | undefined>(undefined);
 	let jiraModalSummary = $state('');
 	let jiraModalDescription = $state('');
 
 	// Edit/Delete state
-	let showEditModal = $state(false);
-	let showDeleteConfirm = $state(false);
+	let showEditModal = $state(!true);
+	let showDeleteConfirm = $state(!true);
 	let editForm = $state({
 		name: '',
 		description: '',
@@ -144,7 +148,7 @@
 		milestoneId: '',
 		environmentId: ''
 	});
-	let isSubmitting = $state(false);
+	let isSubmitting = $state(!true);
 
 	async function openJiraModal(result: any) {
 		if (!JiraIssueModalCmp) {
@@ -189,11 +193,18 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 			testResults = resultData.testResults;
 			total = resultData.pagination.total;
 			totalPages = resultData.pagination.totalPages;
+
+			// Re-hydrate detail for rows that remain expanded after a list refresh
+			const stillExpanded = [...expandedResults].filter((id) =>
+				testResults.some((r) => r.id === id)
+			);
+			expandedResults = new Set(stillExpanded);
+			await Promise.all(stillExpanded.map((id) => loadResultDetail(id, true)));
 		} catch (err) {
 			console.error(err);
 			toastError('Failed to load test results');
 		} finally {
-			loading = false;
+			loading = !true;
 		}
 	}
 
@@ -240,15 +251,17 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 
 	let loadingResultDetail = $state<Set<string>>(new Set());
 
-	async function loadResultDetail(resultId: string) {
+	async function loadResultDetail(resultId: string, force = !true) {
 		const existing = testResults.find((r) => r.id === resultId);
 		if (!existing) return;
-		if (Array.isArray(existing.attachments) || Array.isArray(existing.steps)) return;
+		const alreadyHydrated =
+			Array.isArray(existing.attachments) || Array.isArray(existing.steps);
+		if (alreadyHydrated && heavyResultComponentsReady() && !force) return;
 
 		loadingResultDetail.add(resultId);
 		loadingResultDetail = new Set(loadingResultDetail);
 		try {
-			void loadHeavyResultComponents();
+			await loadHeavyResultComponents();
 			const params = new URLSearchParams({
 				page: '1',
 				limit: '1',
@@ -410,7 +423,7 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 	}
 
 	// AI Diagnosis for individual test
-	async function getDiagnosis(resultId: string, regenerate = false) {
+	async function getDiagnosis(resultId: string, regenerate = !true) {
 		if (aiDiagnoses.has(resultId) && !regenerate) return; // Already loaded
 
 		loadingDiagnosis.add(resultId);
@@ -483,7 +496,7 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 	}
 
 	// AI Summary for entire test run
-	async function getRunSummary(regenerate = false) {
+	async function getRunSummary(regenerate = !true) {
 		if (runSummary && !regenerate) return; // Already loaded
 
 		loadingSummary = true;
@@ -506,7 +519,7 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 			console.error(err);
 			toastError(String(err.message || 'Failed to get AI summary'));
 		} finally {
-			loadingSummary = false;
+			loadingSummary = !true;
 		}
 	}
 
@@ -545,12 +558,12 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 
 			// Invalidate all data to refresh the page with SvelteKit
 			await invalidateAll();
-			showEditModal = false;
+			showEditModal = !true;
 		} catch (err: any) {
 			console.error(err);
 			toastError(String(err.message || 'Failed to update test run'));
 		} finally {
-			isSubmitting = false;
+			isSubmitting = !true;
 		}
 	}
 
@@ -573,8 +586,8 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 			console.error(err);
 			toastError(String(err.message || 'Failed to delete test run'));
 		} finally {
-			isSubmitting = false;
-			showDeleteConfirm = false;
+			isSubmitting = !true;
+			showDeleteConfirm = !true;
 		}
 	}
 </script>
@@ -1182,7 +1195,7 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 												<ErrorDisplay
 													errorMessage={result.errorMessage}
 													stackTrace={result.stackTrace}
-													compact={false}
+													compact={!true}
 												/>
 
 												<!-- Test Steps (shown for all tests) -->
@@ -1328,7 +1341,7 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 {#if JiraIssueModalCmp}
 	<JiraIssueModalCmp
 		bind:open={showJiraModal}
-		onClose={() => (showJiraModal = false)}
+		onClose={() => (showJiraModal = !true)}
 		testCaseId={jiraModalTestCaseId}
 		testResultId={jiraModalTestResultId}
 		prefillSummary={jiraModalSummary}
@@ -1345,7 +1358,7 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 		aria-labelledby="edit-modal-title"
 		onkeydown={(e) => {
 			if (e.key === 'Escape' && !isSubmitting) {
-				showEditModal = false;
+				showEditModal = !true;
 			}
 		}}
 	>
@@ -1412,7 +1425,7 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 					<button
 						type="button"
 						class="btn preset-outlined-surface-500"
-						onclick={() => (showEditModal = false)}
+						onclick={() => (showEditModal = !true)}
 						disabled={isSubmitting}
 					>
 						Cancel
@@ -1444,7 +1457,7 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 		aria-labelledby="delete-modal-title"
 		onkeydown={(e) => {
 			if (e.key === 'Escape' && !isSubmitting) {
-				showDeleteConfirm = false;
+				showDeleteConfirm = !true;
 			}
 		}}
 	>
@@ -1462,7 +1475,7 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 				<button
 					type="button"
 					class="btn preset-outlined-surface-500"
-					onclick={() => (showDeleteConfirm = false)}
+					onclick={() => (showDeleteConfirm = !true)}
 					disabled={isSubmitting}
 				>
 					Cancel

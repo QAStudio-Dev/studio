@@ -16,7 +16,10 @@ export const Query = z.object({
 		.max(MAX_SEARCH_LENGTH)
 		.optional()
 		.describe('Search in test case title and description'),
-	suiteId: z.string().optional().describe('Filter by test suite ID'),
+	suiteId: z
+		.string()
+		.optional()
+		.describe('Filter by test suite ID. Use __none__ for uncategorized (suiteId null).'),
 	priority: z
 		.enum(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW'])
 		.optional()
@@ -40,7 +43,11 @@ export const Query = z.object({
 		.enum(['AUTOMATED', 'NOT_AUTOMATED', 'CANDIDATE'])
 		.optional()
 		.describe('Filter by automation status'),
-	tags: z.string().optional().describe('Filter by tags (comma-separated)')
+	tags: z.string().optional().describe('Filter by tags (comma-separated)'),
+	fields: z
+		.enum(['full', 'list'])
+		.default('full')
+		.describe('Response shape: full (default) or slim list fields')
 });
 
 export const Output = z.object({
@@ -115,8 +122,18 @@ export const Modifier = (r: any) => {
  */
 export default new Endpoint({ Param, Query, Output, Modifier }).handle(
 	async (input, event): Promise<any> => {
-		const { projectId, page, limit, search, suiteId, priority, type, automationStatus, tags } =
-			input;
+		const {
+			projectId,
+			page,
+			limit,
+			search,
+			suiteId,
+			priority,
+			type,
+			automationStatus,
+			tags,
+			fields
+		} = input;
 		const userId = await requireApiAuth(event);
 
 		// Verify project access
@@ -146,8 +163,10 @@ export default new Endpoint({ Param, Query, Output, Modifier }).handle(
 
 		const where: any = { projectId };
 
-		// Filter by suite
-		if (suiteId) {
+		// Filter by suite (__none__ => uncategorized / null suiteId)
+		if (suiteId === '__none__') {
+			where.suiteId = null;
+		} else if (suiteId) {
 			where.suiteId = suiteId;
 		}
 
@@ -191,32 +210,68 @@ export default new Endpoint({ Param, Query, Output, Modifier }).handle(
 			}
 		}
 
+		const listSelect = {
+			id: true,
+			title: true,
+			priority: true,
+			type: true,
+			automationStatus: true,
+			suiteId: true,
+			order: true,
+			projectId: true
+		} as const;
+
 		const [testCases, total] = await Promise.all([
-			db.testCase.findMany({
-				where,
-				orderBy: [{ order: 'asc' }, { createdAt: 'desc' }],
-				skip,
-				take: limit,
-				include: {
-					suite: {
-						select: {
-							id: true,
-							name: true
+			fields === 'list'
+				? db.testCase.findMany({
+						where,
+						orderBy: [{ order: 'asc' }, { createdAt: 'desc' }],
+						skip,
+						take: limit,
+						select: listSelect
+					})
+				: db.testCase.findMany({
+						where,
+						orderBy: [{ order: 'asc' }, { createdAt: 'desc' }],
+						skip,
+						take: limit,
+						include: {
+							suite: {
+								select: {
+									id: true,
+									name: true
+								}
+							},
+							_count: {
+								select: {
+									results: true,
+									attachments: true
+								}
+							}
 						}
-					},
-					_count: {
-						select: {
-							results: true,
-							attachments: true
-						}
-					}
-				}
-			}),
+					}),
 			db.testCase.count({ where })
 		]);
 
+		const data =
+			fields === 'list'
+				? testCases.map((tc: any) => ({
+						...tc,
+						description: null,
+						preconditions: null,
+						steps: null,
+						expectedResult: null,
+						tags: [],
+						createdBy: '',
+						createdAt: new Date(0).toISOString(),
+						updatedAt: new Date(0).toISOString(),
+						suite: null,
+						_count: { results: 0, attachments: 0 }
+					}))
+				: testCases;
+
 		return serializeDates({
-			data: testCases,
+			data,
 			pagination: {
 				page: page,
 				limit: limit,
