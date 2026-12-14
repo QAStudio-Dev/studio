@@ -7,13 +7,13 @@
 		CheckCircle2,
 		XCircle,
 		Play,
-		Loader2,
 		Calendar,
 		BarChart3,
 		RefreshCw
 	} from '@lucide/svelte';
 	import { onMount } from 'svelte';
 	import type { PageData } from './$types';
+	import PageSkeleton from '$lib/components/PageSkeleton.svelte';
 	import {
 		selectedProject,
 		setSelectedProject,
@@ -71,14 +71,14 @@
 
 	let { data }: { data: PageData } = $props();
 
-	let loading = $state(true);
-	let error = $state<string | null>(null);
-	let selectedProjectId = $state<string | null>(null);
-	let selectedDays = $state(7);
-	let analytics = $state<AnalyticsData | null>(null);
-
-	// Project list from page data
 	let projects = $derived(data.projects || []);
+	let selectedProjectId = $state<string | null>(data.initialProjectId);
+	let selectedDays = $state(data.initialDays ?? 7);
+	let analytics = $state<AnalyticsData | null>(
+		(data.initialAnalytics as AnalyticsData | null) ?? null
+	);
+	let loading = $state(!(data.initialAnalytics || !data.initialProjectId));
+	let error = $state<string | null>(null);
 
 	function resolveInitialProjectId(): string | null {
 		if (projects.length === 0) return null;
@@ -88,7 +88,7 @@
 			return stored.id;
 		}
 
-		return projects[0].id;
+		return data.initialProjectId || projects[0].id;
 	}
 
 	function syncProjectSelection(projectId: string | null) {
@@ -129,18 +129,29 @@
 
 	onMount(() => {
 		const initialId = resolveInitialProjectId();
-		if (initialId) {
-			// Local dropdown fallback may be projects[0]; only persist an explicit
-			// user/store selection into the shared header project context.
-			selectedProjectId = initialId;
-			const stored = $selectedProject;
-			if (stored && stored.id === initialId) {
-				syncProjectSelection(initialId);
-			}
-			fetchAnalytics();
-		} else {
-			loading = false;
+		if (!initialId) {
+			loading = !true;
+			return;
 		}
+
+		const stored = $selectedProject;
+		if (stored && stored.id === initialId) {
+			syncProjectSelection(initialId);
+		}
+
+		// Hydrate from SSR when the preferred project matches; otherwise refetch
+		if (
+			selectedProjectId === initialId &&
+			selectedDays === (data.initialDays ?? 7) &&
+			data.initialAnalytics
+		) {
+			selectedProjectId = initialId;
+			loading = !true;
+			return;
+		}
+
+		selectedProjectId = initialId;
+		fetchAnalytics();
 	});
 
 	function formatDuration(ms: number | null | undefined): string {
@@ -254,9 +265,7 @@
 		</div>
 
 		{#if loading}
-			<div class="flex items-center justify-center py-20">
-				<Loader2 class="h-8 w-8 animate-spin text-primary-500" />
-			</div>
+			<PageSkeleton rows={5} testId="reports-loading" />
 		{:else if error}
 			<!-- Error State -->
 			<div class="mx-auto max-w-2xl card p-12 text-center">

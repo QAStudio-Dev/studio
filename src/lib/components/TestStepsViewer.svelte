@@ -36,7 +36,7 @@
 		isTimeout?: boolean; // Indicates if the test failed due to timeout
 	};
 
-	let { steps, compact = false, isTimeout = false }: Props = $props();
+	let { steps, compact = !true, isTimeout = !true }: Props = $props();
 
 	// Group steps by category into Setup, Test, Teardown sections
 	type StepSection = {
@@ -88,7 +88,7 @@
 			result.push({
 				title: 'Setup',
 				steps: setupSteps,
-				defaultExpanded: false
+				defaultExpanded: !true
 			});
 		}
 
@@ -104,7 +104,7 @@
 			result.push({
 				title: 'Teardown',
 				steps: teardownSteps,
-				defaultExpanded: false
+				defaultExpanded: !true
 			});
 		}
 
@@ -180,7 +180,7 @@
 
 	// Auto-expand to first failure or last step if timeout
 	// Initialize expanded sections on mount
-	let initialized = $state(false);
+	let initialized = $state(!true);
 
 	$effect(() => {
 		// Only run once on mount to set initial state
@@ -271,6 +271,79 @@
 		return `${location.file}:${location.line}${location.column ? `:${location.column}` : ''}`;
 	}
 </script>
+
+{#snippet nestedStep(childStep: TestStep)}
+	{@const ChildStatusIcon = getStatusIcon(childStep.status)}
+	{@const ChildCategoryIcon = getCategoryIcon(childStep.category)}
+	{@const childHasChildren = !!(childStep.childSteps && childStep.childSteps.length > 0)}
+	{@const childExpanded = expandedSteps.has(childStep.id)}
+
+	<div
+		class="border-b border-surface-200-800 last:border-b-0 {childStep.status === 'FAILED'
+			? 'bg-error-500/5'
+			: ''}"
+	>
+		<button
+			type="button"
+			class="flex w-full items-start gap-2 px-3 py-1.5 text-left hover:bg-surface-100-900"
+			onclick={() => childHasChildren && toggleStep(childStep.id)}
+			disabled={!childHasChildren}
+		>
+			<div class="flex h-5 w-3 flex-shrink-0 items-center justify-center">
+				{#if childHasChildren}
+					{#if childExpanded}
+						<ChevronDown class="h-3 w-3 text-surface-500" />
+					{:else}
+						<ChevronRight class="h-3 w-3 text-surface-500" />
+					{/if}
+				{/if}
+			</div>
+			<ChildStatusIcon
+				class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 {getStatusColor(childStep.status)}"
+			/>
+
+			<div class="min-w-0 flex-1">
+				<div class="flex flex-wrap items-start gap-2">
+					<span
+						class="text-xs text-surface-950-50 {childStep.status === 'FAILED'
+							? 'font-medium'
+							: ''}"
+					>
+						{removeAnsiCodes(childStep.title)}
+					</span>
+					{#if childStep.category}
+						<span class="badge-sm badge flex-shrink-0 preset-outlined-surface-500">
+							<ChildCategoryIcon class="mr-1 h-2.5 w-2.5" />
+							{childStep.category}
+						</span>
+					{/if}
+				</div>
+
+				{#if childStep.error}
+					<div class="mt-0.5 rounded-base bg-error-500/10 p-1.5">
+						<p class="font-mono text-xs break-words text-error-500">
+							{removeAnsiCodes(childStep.error)}
+						</p>
+					</div>
+				{/if}
+			</div>
+
+			{#if childStep.duration}
+				<div class="flex-shrink-0 text-xs text-surface-600-400">
+					{formatDuration(childStep.duration)}
+				</div>
+			{/if}
+		</button>
+
+		{#if childHasChildren && childExpanded && childStep.childSteps}
+			<div class="border-l-2 border-surface-200-800 pl-4">
+				{#each childStep.childSteps as grandChild}
+					{@render nestedStep(grandChild)}
+				{/each}
+			</div>
+		{/if}
+	</div>
+{/snippet}
 
 {#if sections.length > 0}
 	<div class="space-y-3">
@@ -433,76 +506,11 @@
 											</div>
 										</button>
 
-										<!-- Nested Child Steps -->
+										<!-- Nested Child Steps (recursive) -->
 										{#if hasChildren && isStepExpanded && step.childSteps}
 											<div class="border-l-2 border-surface-200-800 pl-6">
 												{#each step.childSteps as childStep}
-													{@const ChildStatusIcon = getStatusIcon(
-														childStep.status
-													)}
-													{@const ChildCategoryIcon = getCategoryIcon(
-														childStep.category
-													)}
-
-													<div
-														class="flex items-start gap-2 border-b border-surface-200-800 px-3 py-1.5 last:border-b-0 hover:bg-surface-100-900 {childStep.status ===
-														'FAILED'
-															? 'bg-error-500/5'
-															: ''}"
-													>
-														<ChildStatusIcon
-															class="mt-0.5 h-3.5 w-3.5 flex-shrink-0 {getStatusColor(
-																childStep.status
-															)}"
-														/>
-
-														<div class="min-w-0 flex-1">
-															<div class="flex items-start gap-2">
-																<span
-																	class="text-xs text-surface-950-50 {childStep.status ===
-																	'FAILED'
-																		? 'font-medium'
-																		: ''}"
-																>
-																	{removeAnsiCodes(
-																		childStep.title
-																	)}
-																</span>
-																{#if childStep.category}
-																	<span
-																		class="badge-sm badge flex-shrink-0 preset-outlined-surface-500"
-																	>
-																		<ChildCategoryIcon
-																			class="mr-1 h-2.5 w-2.5"
-																		/>
-																		{childStep.category}
-																	</span>
-																{/if}
-															</div>
-
-															{#if childStep.error}
-																<div
-																	class="mt-0.5 rounded-base bg-error-500/10 p-1.5"
-																>
-																	<p
-																		class="font-mono text-xs break-words text-error-500"
-																	>
-																		{removeAnsiCodes(
-																			childStep.error
-																		)}
-																	</p>
-																</div>
-															{/if}
-														</div>
-
-														{#if childStep.duration}
-															<div
-																class="flex-shrink-0 text-xs text-surface-600-400"
-															>
-																{formatDuration(childStep.duration)}
-															</div>
-														{/if}
-													</div>
+													{@render nestedStep(childStep)}
 												{/each}
 											</div>
 										{/if}

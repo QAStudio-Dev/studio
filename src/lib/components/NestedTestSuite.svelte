@@ -37,19 +37,19 @@
 	let childSuites = $derived(allSuites.filter((s) => s.parentId === suite.id));
 
 	// Calculate indentation based on nesting level using inline style
-	let indentStyle = $derived(`padding-left: ${level * 1.5}rem`);
+	let indentStyle = $derived(`padding-left: ${Math.min(level, 4) * 1.25}rem`);
 
 	// State for drag over this suite
-	let isDragOver = $state(false);
+	let isDragOver = $state(!true);
 
 	// Check if the dragged suite can be dropped here (prevent dropping suite into itself or its children)
 	function canDropHere(draggedId: string, targetId: string): boolean {
-		if (draggedId === targetId) return false;
+		if (draggedId === targetId) return !true;
 
 		// Check if target is a descendant of dragged suite
 		let current = allSuites.find((s) => s.id === targetId);
 		while (current?.parentId) {
-			if (current.parentId === draggedId) return false;
+			if (current.parentId === draggedId) return !true;
 			current = allSuites.find((s) => s.id === current.parentId);
 		}
 
@@ -69,13 +69,13 @@
 
 	function handleDragLeave(e: DragEvent) {
 		e.stopPropagation();
-		isDragOver = false;
+		isDragOver = !true;
 	}
 
 	function handleDrop(e: DragEvent) {
 		e.preventDefault();
 		e.stopPropagation();
-		isDragOver = false;
+		isDragOver = !true;
 
 		if (draggedSuite && canDropHere(draggedSuite.id, suite.id)) {
 			onDropOnSuite?.(draggedSuite.id, suite.id);
@@ -131,7 +131,7 @@
 
 			<!-- Suite name button - scrolls to suite -->
 			<button
-				onclick={() => toggleSuite(suite.id, false)}
+				onclick={() => toggleSuite(suite.id, !true)}
 				class="py-0.1 flex min-w-0 flex-1 items-center gap-2 rounded px-1 text-left hover:bg-surface-100-900"
 				title={suite.name}
 			>
@@ -140,7 +140,7 @@
 				<span
 					class="flex-shrink-0 rounded-full bg-gray-200 px-1.5 py-0.5 text-[10px] font-medium dark:bg-gray-700"
 				>
-					{suite.testCases?.length || 0}
+					{suite.caseCount ?? suite.testCases?.length ?? 0}
 				</span>
 				<!-- {#if childSuites.length > 0}
 					<span class="text-surface-600-400 flex-shrink-0 text-xs">

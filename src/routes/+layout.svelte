@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import Header from './Header.svelte';
 	import Footer from './Footer.svelte';
+	import AppToaster from '$lib/components/AppToaster.svelte';
 	import '../app.css';
 	import { clearSelectedProject } from '$lib/stores/projectStore';
 	import { browser } from '$app/environment';
@@ -65,4 +66,5 @@
 	</main>
 
 	<Footer />
+	<AppToaster />
 </div>

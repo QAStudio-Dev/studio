@@ -2,7 +2,69 @@ import { Endpoint, z, error } from 'sveltekit-api';
 import { db } from '$lib/server/db';
 import { requireApiAuth } from '$lib/server/api-auth';
 import { serializeDates } from '$lib/utils/date';
-import { testResultStepsSelect } from '$lib/server/test-result-steps-select';
+import {
+	TEST_STEP_NESTING_DEPTH,
+	testResultStepsSelect
+} from '$lib/server/test-result-steps-select';
+
+const testStepStatusSchema = z.enum([
+	'PASSED',
+	'FAILED',
+	'BLOCKED',
+	'SKIPPED',
+	'RETEST',
+	'UNTESTED'
+]);
+
+const testStepLocationSchema = z
+	.object({
+		file: z.string(),
+		line: z.number(),
+		column: z.number().optional()
+	})
+	.nullable()
+	.describe('Source code location');
+
+type TestStepResultShape = {
+	id: string;
+	stepNumber: number;
+	title: string;
+	category: string | null;
+	status: z.infer<typeof testStepStatusSchema>;
+	duration: number | null;
+	error: string | null;
+	stackTrace: string | null;
+	location: z.infer<typeof testStepLocationSchema>;
+	childSteps?: TestStepResultShape[];
+};
+
+function buildTestStepResultSchema(depth: number): z.ZodType<TestStepResultShape> {
+	const base = {
+		id: z.string(),
+		stepNumber: z.number(),
+		title: z.string(),
+		category: z.string().nullable(),
+		status: testStepStatusSchema,
+		duration: z.number().nullable(),
+		error: z.string().nullable(),
+		stackTrace: z.string().nullable(),
+		location: testStepLocationSchema
+	};
+
+	if (depth <= 0) {
+		return z.object(base);
+	}
+
+	return z.object({
+		...base,
+		childSteps: z
+			.array(buildTestStepResultSchema(depth - 1))
+			.optional()
+			.describe(`Nested child steps (up to ${TEST_STEP_NESTING_DEPTH} levels)`)
+	});
+}
+
+const testStepResultSchema = buildTestStepResultSchema(TEST_STEP_NESTING_DEPTH);
 
 export const Param = z.object({
 	runId: z.string().describe('Test run ID')
@@ -123,65 +185,7 @@ export const Output = z.object({
 				)
 				.optional()
 				.describe('Test result attachments'),
-			steps: z
-				.array(
-					z.object({
-						id: z.string(),
-						stepNumber: z.number(),
-						title: z.string(),
-						category: z.string().nullable(),
-						status: z.enum([
-							'PASSED',
-							'FAILED',
-							'BLOCKED',
-							'SKIPPED',
-							'RETEST',
-							'UNTESTED'
-						]),
-						duration: z.number().nullable(),
-						error: z.string().nullable(),
-						stackTrace: z.string().nullable(),
-						location: z
-							.object({
-								file: z.string(),
-								line: z.number(),
-								column: z.number().optional()
-							})
-							.nullable()
-							.describe('Source code location'),
-						childSteps: z
-							.array(
-								z.object({
-									id: z.string(),
-									stepNumber: z.number(),
-									title: z.string(),
-									category: z.string().nullable(),
-									status: z.enum([
-										'PASSED',
-										'FAILED',
-										'BLOCKED',
-										'SKIPPED',
-										'RETEST',
-										'UNTESTED'
-									]),
-									duration: z.number().nullable(),
-									error: z.string().nullable(),
-									stackTrace: z.string().nullable(),
-									location: z
-										.object({
-											file: z.string(),
-											line: z.number(),
-											column: z.number().optional()
-										})
-										.nullable()
-								})
-							)
-							.optional()
-							.describe('Nested child steps (one level)')
-					})
-				)
-				.optional()
-				.describe('Test step results'),
+			steps: z.array(testStepResultSchema).optional().describe('Test step results'),
 			_count: z
 				.object({
 					attachments: z.number(),

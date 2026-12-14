@@ -9,7 +9,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 		throw redirect(302, '/login');
 	}
 
-	// Get user with team and subscription info
+	// Profile shell only — team/integrations/api-keys load on their own routes
 	const user = await db.user.findUnique({
 		where: { id: userId },
 		select: {
@@ -23,47 +23,8 @@ export const load: PageServerLoad = async ({ locals }) => {
 			team: {
 				select: {
 					id: true,
-					name: true,
-					description: true,
-					plan: true,
-					twilioEnabled: true,
-					twilioPhoneNumber: true,
-					members: {
-						select: {
-							id: true,
-							email: true,
-							firstName: true,
-							lastName: true,
-							role: true,
-							createdAt: true
-						}
-					},
-					subscription: true,
-					integrations: {
-						select: {
-							id: true,
-							type: true,
-							name: true,
-							status: true,
-							config: true,
-							installedBy: true,
-							lastSyncedAt: true,
-							createdAt: true
-						},
-						orderBy: { createdAt: 'desc' }
-					}
+					name: true
 				}
-			},
-			apiKeys: {
-				select: {
-					id: true,
-					name: true,
-					prefix: true,
-					lastUsedAt: true,
-					expiresAt: true,
-					createdAt: true
-				},
-				orderBy: { createdAt: 'desc' }
 			}
 		}
 	});

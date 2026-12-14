@@ -80,7 +80,20 @@ describe('run results GET Output', () => {
 									duration: 1,
 									error: null,
 									stackTrace: null,
-									location: null
+									location: null,
+									childSteps: [
+										{
+											id: 'step_1_1_1',
+											stepNumber: 1,
+											title: 'Grandchild',
+											category: null,
+											status: 'FAILED',
+											duration: 1,
+											error: null,
+											stackTrace: null,
+											location: null
+										}
+									]
 								}
 							]
 						}
@@ -91,5 +104,9 @@ describe('run results GET Output', () => {
 		});
 		expect(parsed.testResults[0].steps?.[0].childSteps).toHaveLength(1);
 		expect(parsed.testResults[0].steps?.[0].stackTrace).toBe('Error: boom');
+		expect(parsed.testResults[0].steps?.[0].childSteps?.[0].childSteps).toHaveLength(1);
+		expect(parsed.testResults[0].steps?.[0].childSteps?.[0].childSteps?.[0].title).toBe(
+			'Grandchild'
+		);
 	});
 });

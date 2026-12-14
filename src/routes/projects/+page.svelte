@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { toastError, toastSuccess, toastWarning, toastInfo } from '$lib/toast';
+
 	import { Plus, FolderOpen, TestTube2, PlayCircle, Users, Trash2 } from '@lucide/svelte';
 	import { invalidateAll } from '$app/navigation';
 
@@ -38,7 +40,7 @@
 			// Refresh the page data
 			await invalidateAll();
 		} catch (err: any) {
-			alert('Error: ' + err.message);
+			toastError(String(err.message));
 		} finally {
 			deletingProjectId = null;
 		}
