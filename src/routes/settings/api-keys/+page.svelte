@@ -10,12 +10,16 @@
 		AlertCircle,
 		Calendar,
 		Clock,
-		Code
+		Code,
+		User,
+		Users,
+		Plug
 	} from '@lucide/svelte';
 	import { invalidateAll } from '$app/navigation';
 
 	let { data } = $props();
-	let { apiKeys } = $derived(data);
+	let { apiKeys, user } = $derived(data);
+	const active: string = 'api-keys';
 
 	let showCreateDialog = $state(false);
 	let newKeyName = $state('');
@@ -230,6 +234,45 @@ export default defineConfig({
 
 <div class="container mx-auto max-w-5xl px-4 py-8">
 	<!-- Header -->
+	<div
+		class="mb-6 flex flex-wrap gap-2 border-b border-surface-200-800 pb-2"
+		data-testid="settings-nav"
+	>
+		<a
+			href="/settings"
+			class="flex items-center gap-2 rounded-t-base px-4 py-3 transition-colors hover:bg-surface-100-900 {active ===
+			'profile'
+				? 'bg-primary-500 text-white'
+				: ''}"
+			data-testid="profile-tab"><User class="h-4 w-4" /><span>Profile</span></a
+		>
+		<a
+			href="/settings/api-keys"
+			class="flex items-center gap-2 rounded-t-base px-4 py-3 transition-colors hover:bg-surface-100-900 {active ===
+			'api-keys'
+				? 'bg-primary-500 text-white'
+				: ''}"
+			data-testid="api-keys-tab"><Key class="h-4 w-4" /><span>API Keys</span></a
+		>
+		{#if user.team}
+			<a
+				href="/settings/team"
+				class="flex items-center gap-2 rounded-t-base px-4 py-3 transition-colors hover:bg-surface-100-900 {active ===
+				'team'
+					? 'bg-primary-500 text-white'
+					: ''}"
+				data-testid="team-tab"><Users class="h-4 w-4" /><span>Team</span></a
+			>
+		{/if}
+		<a
+			href="/settings/integrations"
+			class="flex items-center gap-2 rounded-t-base px-4 py-3 transition-colors hover:bg-surface-100-900 {active ===
+			'integrations'
+				? 'bg-primary-500 text-white'
+				: ''}"
+			data-testid="integrations-tab"><Plug class="h-4 w-4" /><span>Integrations</span></a
+		>
+	</div>
 	<div class="mb-8">
 		<div class="mb-6 flex items-start justify-between">
 			<div>
