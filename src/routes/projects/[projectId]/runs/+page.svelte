@@ -14,16 +14,25 @@
 	import { onMount } from 'svelte';
 	import { page as pageStore } from '$app/stores';
 
+	let { data } = $props();
+
 	// Get projectId from URL (reactively)
 	let projectId = $derived($pageStore.params.projectId);
 
-	// State
-	let testRuns = $state<any[]>([]);
-	let loading = $state(true);
+	const initial = data.initialRuns;
+	const initialMatchesProject =
+		!initial?.testRuns?.length ||
+		initial.testRuns.every(
+			(run: { project?: { id?: string } }) => run.project?.id === projectId
+		);
+
+	// State — hydrate from SSR first page when it matches this project
+	let testRuns = $state<any[]>(initialMatchesProject ? initial?.testRuns || [] : []);
+	let loading = $state(!(initialMatchesProject && initial));
 	let page = $state(1);
 	let limit = $state(20);
-	let total = $state(0);
-	let totalPages = $state(0);
+	let total = $state(initialMatchesProject ? initial?.pagination?.total || 0 : 0);
+	let totalPages = $state(initialMatchesProject ? initial?.pagination?.totalPages || 0 : 0);
 	let search = $state('');
 	let searchDebounce: any = null;
 
@@ -80,12 +89,14 @@
 		}
 	}
 
-	// Load data on mount
+	// Hydrate filters; only refetch if SSR did not provide the first page
 	onMount(() => {
-		// Set selectedProject to the projectId from URL
 		selectedProject = projectId || '';
-
-		fetchTestRuns();
+		if (!(initialMatchesProject && initial?.testRuns)) {
+			fetchTestRuns();
+		} else {
+			loading = !true;
+		}
 		fetchProjects();
 	});
 

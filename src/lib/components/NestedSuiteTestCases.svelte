@@ -3,6 +3,9 @@
 	import DraggableTestCase from './DraggableTestCase.svelte';
 	import TestCaseDropZone from './TestCaseDropZone.svelte';
 	import TestCaseInsertionZone from './TestCaseInsertionZone.svelte';
+	import LoadMoreButton from './LoadMoreButton.svelte';
+
+	const INITIAL_VISIBLE_CASES = 50;
 
 	interface Props {
 		suite: any;
@@ -63,6 +66,21 @@
 	let isExpanded = $derived(expandedSuites.has(suite.id));
 	let childSuites = $derived(allSuites.filter((s) => s.parentId === suite.id));
 	let indentStyle = $derived(`margin-left: ${level * 2}rem`);
+
+	let visibleCaseCount = $state(INITIAL_VISIBLE_CASES);
+	let allCases = $derived(suite.testCases || []);
+	let visibleCases = $derived(allCases.slice(0, visibleCaseCount));
+	let hasMoreCases = $derived(allCases.length > visibleCaseCount);
+
+	$effect(() => {
+		// Reset window only when switching suites (keep loaded pages across list mutations)
+		suite.id;
+		visibleCaseCount = INITIAL_VISIBLE_CASES;
+	});
+
+	function loadMoreCases() {
+		visibleCaseCount = Math.min(visibleCaseCount + INITIAL_VISIBLE_CASES, allCases.length);
+	}
 </script>
 
 {#if isExpanded}
@@ -70,6 +88,9 @@
 		<h3 class="mb-4 flex items-center gap-2 text-lg font-bold">
 			<FolderOpen class="h-5 w-5 text-primary-500" />
 			{suite.name}
+			{#if allCases.length}
+				<span class="text-sm font-normal text-surface-500">({allCases.length})</span>
+			{/if}
 		</h3>
 
 		{#if creatingTestCase === suite.id}
@@ -102,16 +123,16 @@
 		{/if}
 
 		<TestCaseDropZone
-			ondrop={(e) => onDrop(e, suite.id, suite.testCases || [])}
+			ondrop={(e) => onDrop(e, suite.id, allCases)}
 			ondragover={(e) => onDragOver(e, suite.id)}
 			ondragleave={onDragLeave}
 			onCreate={() => onStartCreatingTestCase(suite.id)}
 			isOver={dragOverSuite === suite.id && !!draggedTestCase}
-			isEmpty={!suite.testCases?.length && creatingTestCase !== suite.id}
+			isEmpty={!allCases.length && creatingTestCase !== suite.id}
 			isDragging={!!draggedTestCase}
 		>
 			<div>
-				{#each suite.testCases || [] as testCase, index}
+				{#each visibleCases as testCase, index (testCase.id)}
 					<TestCaseInsertionZone
 						ondragover={(e) => onInsertionDragOver(e, suite.id, index)}
 						ondragleave={onInsertionDragLeave}
@@ -130,17 +151,28 @@
 						isDragging={draggedTestCase?.id === testCase.id}
 					/>
 				{/each}
-				<TestCaseInsertionZone
-					ondragover={(e) =>
-						onInsertionDragOver(e, suite.id, suite.testCases?.length || 0)}
-					ondragleave={onInsertionDragLeave}
-					ondrop={(e) => onInsertionDrop(e, suite.id, suite.testCases?.length || 0)}
-					isOver={dragOverPosition?.suiteId === suite.id &&
-						dragOverPosition?.index === (suite.testCases?.length || 0)}
-					isDragging={!!draggedTestCase}
-				/>
+				{#if !hasMoreCases}
+					<TestCaseInsertionZone
+						ondragover={(e) => onInsertionDragOver(e, suite.id, allCases.length)}
+						ondragleave={onInsertionDragLeave}
+						ondrop={(e) => onInsertionDrop(e, suite.id, allCases.length)}
+						isOver={dragOverPosition?.suiteId === suite.id &&
+							dragOverPosition?.index === allCases.length}
+						isDragging={!!draggedTestCase}
+					/>
+				{/if}
 
-				{#if suite.testCases?.length && creatingTestCase !== suite.id}
+				{#if hasMoreCases}
+					<div class="mt-2">
+						<LoadMoreButton
+							hasMore={hasMoreCases}
+							loading={!true}
+							onLoadMore={loadMoreCases}
+						/>
+					</div>
+				{/if}
+
+				{#if allCases.length && creatingTestCase !== suite.id}
 					<button
 						onclick={() => onStartCreatingTestCase(suite.id)}
 						class="mt-1 flex w-full items-center justify-center gap-2 rounded-base p-2 text-sm text-surface-600-400 transition-colors hover:bg-surface-100-900 hover:text-primary-500"

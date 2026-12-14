@@ -20,7 +20,9 @@ const testStepFieldsSelect = {
 	category: true,
 	status: true,
 	duration: true,
-	error: true
+	error: true,
+	stackTrace: true,
+	location: true
 } satisfies Prisma.TestStepResultSelect;
 
 export const testResultStepsSelect = {

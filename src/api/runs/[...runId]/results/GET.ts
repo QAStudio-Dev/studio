@@ -2,6 +2,7 @@ import { Endpoint, z, error } from 'sveltekit-api';
 import { db } from '$lib/server/db';
 import { requireApiAuth } from '$lib/server/api-auth';
 import { serializeDates } from '$lib/utils/date';
+import { testResultStepsSelect } from '$lib/server/test-result-steps-select';
 
 export const Param = z.object({
 	runId: z.string().describe('Test run ID')
@@ -12,9 +13,14 @@ export const Query = z.object({
 	limit: z.coerce
 		.number()
 		.min(1)
-		.max(1000)
+		.max(200)
 		.default(50)
-		.describe('Results per page (default: 50, max: 1000)'),
+		.describe('Results per page (default: 50, max: 200)'),
+	include: z
+		.string()
+		.optional()
+		.describe('Comma-separated relations to include: attachments, steps'),
+	resultId: z.string().optional().describe('Fetch a single test result by ID'),
 	search: z.string().optional().describe('Search in test case title'),
 	status: z
 		.enum(['PASSED', 'FAILED', 'BLOCKED', 'SKIPPED', 'RETEST', 'UNTESTED'])
@@ -139,10 +145,39 @@ export const Output = z.object({
 							.object({
 								file: z.string(),
 								line: z.number(),
-								column: z.number()
+								column: z.number().optional()
 							})
 							.nullable()
-							.describe('Source code location')
+							.describe('Source code location'),
+						childSteps: z
+							.array(
+								z.object({
+									id: z.string(),
+									stepNumber: z.number(),
+									title: z.string(),
+									category: z.string().nullable(),
+									status: z.enum([
+										'PASSED',
+										'FAILED',
+										'BLOCKED',
+										'SKIPPED',
+										'RETEST',
+										'UNTESTED'
+									]),
+									duration: z.number().nullable(),
+									error: z.string().nullable(),
+									stackTrace: z.string().nullable(),
+									location: z
+										.object({
+											file: z.string(),
+											line: z.number(),
+											column: z.number().optional()
+										})
+										.nullable()
+								})
+							)
+							.optional()
+							.describe('Nested child steps (one level)')
 					})
 				)
 				.optional()
@@ -177,8 +212,16 @@ export const Modifier = (r: any) => {
  */
 export default new Endpoint({ Param, Query, Output, Modifier }).handle(
 	async (input, event): Promise<any> => {
-		const { runId, page, limit, search, status, priority, type } = input;
+		const { runId, page, limit, search, status, priority, type, include, resultId } = input;
 		const userId = await requireApiAuth(event);
+		const includeSet = new Set(
+			(include || '')
+				.split(',')
+				.map((s) => s.trim())
+				.filter(Boolean)
+		);
+		const includeAttachments = includeSet.has('attachments');
+		const includeSteps = includeSet.has('steps');
 
 		const skip = (page - 1) * limit;
 
@@ -217,6 +260,10 @@ export default new Endpoint({ Param, Query, Output, Modifier }).handle(
 			testRunId: runId
 		};
 
+		if (resultId) {
+			where.id = resultId;
+		}
+
 		// Filter by status
 		if (status) {
 			where.status = status;
@@ -248,32 +295,68 @@ export default new Endpoint({ Param, Query, Output, Modifier }).handle(
 		// Get total count
 		const total = await db.testResult.count({ where });
 
-		// Get test results with nested suite hierarchy
-		const testResults = await db.testResult.findMany({
-			where,
-			skip,
-			take: limit,
-			orderBy: { executedAt: 'desc' },
-			include: {
-				testCase: {
-					include: {
-						suite: {
-							include: {
-								parent: {
-									include: {
-										parent: {
-											include: {
-												parent: {
-													include: {
-														parent: true
-													}
-												}
-											}
+		const suitePathSelect = {
+			id: true,
+			name: true,
+			parent: {
+				select: {
+					id: true,
+					name: true,
+					parent: {
+						select: {
+							id: true,
+							name: true,
+							parent: {
+								select: {
+									id: true,
+									name: true,
+									parent: {
+										select: {
+											id: true,
+											name: true
 										}
 									}
 								}
 							}
 						}
+					}
+				}
+			}
+		} as const;
+
+		// Slim list by default; opt into attachments/steps via ?include=
+		const testResults = await db.testResult.findMany({
+			where,
+			skip,
+			take: limit,
+			orderBy: { executedAt: 'desc' },
+			select: {
+				id: true,
+				testCaseId: true,
+				testRunId: true,
+				status: true,
+				fullTitle: true,
+				comment: true,
+				duration: true,
+				stackTrace: true,
+				errorMessage: true,
+				errorSnippet: true,
+				errorLocation: true,
+				retry: true,
+				projectName: true,
+				executedBy: true,
+				executedAt: true,
+				createdAt: true,
+				updatedAt: true,
+				testCase: {
+					select: {
+						id: true,
+						title: true,
+						description: true,
+						priority: true,
+						type: true,
+						automationStatus: true,
+						suite: { select: suitePathSelect }
 					}
 				},
 				executor: {
@@ -284,36 +367,23 @@ export default new Endpoint({ Param, Query, Output, Modifier }).handle(
 						email: true
 					}
 				},
-				attachments: {
-					select: {
-						id: true,
-						filename: true,
-						originalName: true,
-						mimeType: true,
-						url: true,
-						size: true,
-						createdAt: true
-					},
-					orderBy: {
-						createdAt: 'asc'
-					}
-				},
-				steps: {
-					select: {
-						id: true,
-						stepNumber: true,
-						title: true,
-						category: true,
-						status: true,
-						duration: true,
-						error: true,
-						stackTrace: true,
-						location: true
-					},
-					orderBy: {
-						stepNumber: 'asc'
-					}
-				},
+				...(includeAttachments
+					? {
+							attachments: {
+								select: {
+									id: true,
+									filename: true,
+									originalName: true,
+									mimeType: true,
+									url: true,
+									size: true,
+									createdAt: true
+								},
+								orderBy: { createdAt: 'asc' as const }
+							}
+						}
+					: {}),
+				...(includeSteps ? { steps: testResultStepsSelect } : {}),
 				_count: {
 					select: {
 						attachments: true,
@@ -337,6 +407,8 @@ export default new Endpoint({ Param, Query, Output, Modifier }).handle(
 
 			return {
 				...result,
+				metadata: null,
+				consoleOutput: null,
 				testCase: {
 					...result.testCase,
 					suitePath
