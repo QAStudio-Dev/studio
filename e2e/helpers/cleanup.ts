@@ -11,7 +11,7 @@ export const E2E_DETAIL_PREFIX = 'E2E Detail';
 export const E2E_RESOURCE_PREFIX = 'E2E ';
 
 export type CleanupE2eOptions = {
-	/** Only delete cases/suites whose title/name starts with this prefix. */
+	/** Only delete cases/suites/runs whose title/name starts with this prefix. */
 	prefix: string;
 };
 
@@ -56,18 +56,19 @@ function flattenSuites(
 }
 
 /**
- * Remove E2E test cases and suites left over from previous runs.
+ * Remove E2E test cases, suites, and runs left over from previous runs.
  * Uses the API so cleanup works even when UI tests fail mid-flight.
  */
 export async function cleanupE2eTestData(
 	request: APIRequestContext,
 	projectId: string,
 	options: CleanupE2eOptions
-): Promise<{ casesDeleted: number; suitesDeleted: number }> {
+): Promise<{ casesDeleted: number; suitesDeleted: number; runsDeleted: number }> {
 	const { prefix } = options;
 	const api = getApiClient(request);
 	let casesDeleted = 0;
 	let suitesDeleted = 0;
+	let runsDeleted = 0;
 
 	let page = 1;
 	let hasMore = true;
@@ -119,13 +120,52 @@ export async function cleanupE2eTestData(
 		}
 	}
 
-	if (casesDeleted > 0 || suitesDeleted > 0) {
+	// Collect matching run IDs across all search pages first, then delete by ID.
+	// GET /api/runs search matches name OR description, so a page may include
+	// non-prefix names; we still advance pages rather than stopping early.
+	const runIdsToDelete: string[] = [];
+	let runsPage = 1;
+	let runsTotalPages = 1;
+
+	while (runsPage <= runsTotalPages) {
+		const runsResponse = await api.listTestRuns({
+			projectId,
+			search: prefix,
+			page: runsPage,
+			limit: 100
+		});
+
+		if (!runsResponse.ok()) {
+			break;
+		}
+
+		const runsBody = await api.getResponseBody(runsResponse);
+		const runs: Array<{ id: string; name: string }> = runsBody.testRuns ?? [];
+		runsTotalPages = Math.max(1, Number(runsBody.pagination?.totalPages) || 1);
+
+		for (const run of runs) {
+			if (matchesCleanupPrefix(run.name, prefix)) {
+				runIdsToDelete.push(run.id);
+			}
+		}
+
+		runsPage += 1;
+	}
+
+	for (const runId of runIdsToDelete) {
+		const deleted = await api.deleteTestRun(projectId, runId);
+		if (deleted.ok()) {
+			runsDeleted++;
+		}
+	}
+
+	if (casesDeleted > 0 || suitesDeleted > 0 || runsDeleted > 0) {
 		console.log(
-			`✓ E2E cleanup for project ${projectId}: ${casesDeleted} case(s), ${suitesDeleted} suite(s)`
+			`✓ E2E cleanup for project ${projectId}: ${casesDeleted} case(s), ${suitesDeleted} suite(s), ${runsDeleted} run(s)`
 		);
 	}
 
-	return { casesDeleted, suitesDeleted };
+	return { casesDeleted, suitesDeleted, runsDeleted };
 }
 
 /**

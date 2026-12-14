@@ -283,6 +283,7 @@ export class ApiClient {
 		projectId?: string;
 		environmentId?: string;
 		milestoneId?: string;
+		search?: string;
 	}): Promise<APIResponse> {
 		const searchParams = new URLSearchParams();
 		if (params?.page) searchParams.set('page', params.page.toString());
@@ -290,6 +291,7 @@ export class ApiClient {
 		if (params?.projectId) searchParams.set('projectId', params.projectId);
 		if (params?.environmentId) searchParams.set('environmentId', params.environmentId);
 		if (params?.milestoneId) searchParams.set('milestoneId', params.milestoneId);
+		if (params?.search) searchParams.set('search', params.search);
 
 		const url = `${this.baseURL}/api/runs${searchParams.toString() ? '?' + searchParams.toString() : ''}`;
 		return await this.request.get(url, {
