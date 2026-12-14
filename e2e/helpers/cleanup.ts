@@ -120,12 +120,18 @@ export async function cleanupE2eTestData(
 		}
 	}
 
-	// Always re-fetch page 1 after deletes so pagination does not skip runs.
-	while (true) {
+	// Collect matching run IDs across all search pages first, then delete by ID.
+	// GET /api/runs search matches name OR description, so a page may include
+	// non-prefix names; we still advance pages rather than stopping early.
+	const runIdsToDelete: string[] = [];
+	let runsPage = 1;
+	let runsTotalPages = 1;
+
+	while (runsPage <= runsTotalPages) {
 		const runsResponse = await api.listTestRuns({
 			projectId,
 			search: prefix,
-			page: 1,
+			page: runsPage,
 			limit: 100
 		});
 
@@ -135,23 +141,21 @@ export async function cleanupE2eTestData(
 
 		const runsBody = await api.getResponseBody(runsResponse);
 		const runs: Array<{ id: string; name: string }> = runsBody.testRuns ?? [];
-		const matchingRuns = runs.filter((run) => matchesCleanupPrefix(run.name, prefix));
+		runsTotalPages = Math.max(1, Number(runsBody.pagination?.totalPages) || 1);
 
-		if (matchingRuns.length === 0) {
-			break;
-		}
-
-		let deletedThisPage = 0;
-		for (const run of matchingRuns) {
-			const deleted = await api.deleteTestRun(projectId, run.id);
-			if (deleted.ok()) {
-				runsDeleted++;
-				deletedThisPage++;
+		for (const run of runs) {
+			if (matchesCleanupPrefix(run.name, prefix)) {
+				runIdsToDelete.push(run.id);
 			}
 		}
 
-		if (deletedThisPage === 0) {
-			break;
+		runsPage += 1;
+	}
+
+	for (const runId of runIdsToDelete) {
+		const deleted = await api.deleteTestRun(projectId, runId);
+		if (deleted.ok()) {
+			runsDeleted++;
 		}
 	}
 
