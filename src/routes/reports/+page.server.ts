@@ -1,21 +1,24 @@
 import type { PageServerLoad } from './$types';
 import { redirect } from '@sveltejs/kit';
 import { db } from '$lib/server/db';
+import {
+	ANALYTICS_DEFAULT_DAYS,
+	getReportsAnalytics,
+	type ReportsAnalytics
+} from '$lib/server/reports-analytics';
 
-export const load: PageServerLoad = async ({ locals }) => {
+export const load: PageServerLoad = async ({ locals, url }) => {
 	const userId = locals.userId;
 
 	if (!userId) {
 		throw redirect(303, '/login');
 	}
 
-	// Get user to check team membership
 	const user = await db.user.findUnique({
 		where: { id: userId },
 		select: { teamId: true }
 	});
 
-	// Fetch user's projects
 	const projects = await db.project.findMany({
 		where: {
 			OR: [{ createdBy: userId }, { teamId: user?.teamId || undefined }]
@@ -30,7 +33,21 @@ export const load: PageServerLoad = async ({ locals }) => {
 		}
 	});
 
+	const queryProjectId = url.searchParams.get('projectId');
+	const preferredId =
+		(queryProjectId && projects.some((p) => p.id === queryProjectId) && queryProjectId) ||
+		projects[0]?.id ||
+		null;
+
+	let initialAnalytics: ReportsAnalytics | null = null;
+	if (preferredId) {
+		initialAnalytics = await getReportsAnalytics(preferredId, ANALYTICS_DEFAULT_DAYS);
+	}
+
 	return {
-		projects
+		projects,
+		initialProjectId: preferredId,
+		initialDays: ANALYTICS_DEFAULT_DAYS,
+		initialAnalytics
 	};
 };
