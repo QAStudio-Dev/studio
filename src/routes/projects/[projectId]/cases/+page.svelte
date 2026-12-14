@@ -92,11 +92,15 @@
 	function suiteMatchesSearch(suite: any, query: string, allSuites: any[]): boolean {
 		if (!query) return true;
 		if ((suite.name || '').toLowerCase().includes(query)) return true;
-		if (matchingSuiteIdsQuery === query && matchingSuiteIds.size > 0) {
-			return suiteHasMatchingCase(suite, allSuites, matchingSuiteIds);
+		// Case-title hits keep this suite (and ancestors via recursive calls below).
+		// Do not return early when the set is non-empty — that skipped nested suite-name matches.
+		if (
+			matchingSuiteIdsQuery === query &&
+			suiteHasMatchingCase(suite, allSuites, matchingSuiteIds)
+		) {
+			return true;
 		}
-		// Keep parent suites that have a matching child name so the tree stays usable while
-		// matchingSuiteIds loads.
+		// Keep parent suites that have a matching child suite name
 		return allSuites
 			.filter((s) => s.parentId === suite.id)
 			.some((child) => suiteMatchesSearch(child, query, allSuites));
