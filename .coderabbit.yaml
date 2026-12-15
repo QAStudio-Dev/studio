@@ -85,6 +85,13 @@ reviews:
       instructions: |
         Svelte 5 component review checklist:
         - Use runes: $state, $derived, $effect, $props (NOT let declarations for reactive state)
+        - Prefer $app/state over legacy $app/stores; prefer onclick over on:click; no new export let
+        - Mutating load data or plain props does not update the UI — keep mutable lists in $state or replace via the owner
+        - Avoid $effect that clears loading in finally and re-enters itself; one automatic fetch per key, then Retry
+        - After invalidateAll(), reset local pagination/cache markers on keyed children so page one is fetched again
+        - Client fetches (search, modals, load-more): guard with a request generation/ownership token so stale responses cannot overwrite newer UI
+        - Pagination: every page change including Previous to page 1 must fetch that page's rows
+        - Use stable #each keys; never key editable/bindable lists by array index; require keys on #each
         - Use Skeleton UI v5 components from @skeletonlabs/skeleton-svelte (Dialog, Portal, Tabs, Accordion, Avatar, Switch, Popover)
         - Button classes: btn preset-filled-primary-500, preset-outlined-surface-500, etc.
         - Modal backgrounds must use bg-surface-50-950 (card class alone is insufficient)
@@ -92,6 +99,22 @@ reviews:
         - Check for accessibility (ARIA labels, semantic HTML)
         - Mobile responsiveness (44px touch targets, proper font sizes)
         - Do not import generated `$lib/paraglide` modules in a way that assumes they are committed; they are compiled locally
+
+    - path: '**/+{page,layout}.{ts,js,server.ts,server.js}'
+      instructions: |
+        SvelteKit load/page module review:
+        - In load, throw error(status, …) or redirect(); never return { status, error } as page data
+        - Prefer fail() from form actions for validation errors; do not invent ad-hoc status objects
+        - Keep server-only secrets and db access in +page.server / +layout.server, not universal +page.ts
+        - Avoid waterfalls with await parent(); start independent work first
+        - Client navigation helpers: use resolve() for href/goto paths (svelte/no-navigation-without-resolve)
+
+    - path: '**/+server.ts'
+      instructions: |
+        SvelteKit +server route review:
+        - Return json()/error()/new Response consistently; align error body shapes across status codes
+        - Authenticate and authorize before mutating or returning tenant data
+        - Do not leak stack traces or secrets in error responses
 
     - path: 'prisma/schema.prisma'
       instructions: |
