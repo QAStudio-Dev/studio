@@ -208,12 +208,14 @@ html[data-mode='dark'] {
 	--color-surface-200: #dde1e7;
 	--color-surface-300: #c5ccd6;
 	--color-surface-400: #8995a5;
-	--color-surface-500: #767f8c;
+	/* Darker mid fill so preset-filled-surface-500 clears 4.5:1 with light ink */
+	--color-surface-500: #5c6572;
 	--color-surface-600: #5c6572;
 	--color-surface-700: #48515e;
 	--color-surface-800: #39424f;
 	--color-surface-900: #22272f;
 	--color-surface-950: #15191f;
+	--color-surface-contrast-500: #f8f9fb;
 }
 
 html[data-mode='dark'][data-theme='concord'] {

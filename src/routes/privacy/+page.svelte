@@ -4,7 +4,7 @@
 
 <div class="container mx-auto max-w-4xl px-4 py-12">
 	<div class="mb-8">
-		<a href="/" class="mb-4 inline-flex items-center gap-2 text-primary-500 hover:underline">
+		<a href="/" class="qa-link mb-4 inline-flex items-center gap-2">
 			<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
 				<path
 					stroke-linecap="round"

@@ -152,7 +152,7 @@
 							<!-- No projects - show New Project button -->
 							<a
 								href="/projects/new"
-								class="flex items-center gap-2 rounded-base border border-primary-500 bg-primary-500 px-3 py-1.5 transition-colors hover:bg-primary-600"
+								class="flex items-center gap-2 rounded-base border border-primary-500 bg-primary-500 px-3 py-1.5 transition-colors hover:bg-primary-400"
 							>
 								<span class="text-sm font-medium text-[var(--color-qa-action)]"
 									>New Project</span
@@ -458,7 +458,7 @@
 								<a
 									href="/projects/new"
 									onclick={closeMobileMenu}
-									class="flex items-center gap-2 rounded-base border border-primary-500 bg-primary-500 px-3 py-2 transition-colors hover:bg-primary-600"
+									class="flex items-center gap-2 rounded-base border border-primary-500 bg-primary-500 px-3 py-2 transition-colors hover:bg-primary-400"
 								>
 									<span class="text-sm font-medium text-[var(--color-qa-action)]"
 										>New Project</span
