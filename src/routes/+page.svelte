@@ -154,16 +154,18 @@
 		class="relative z-10 container mx-auto px-4 pt-16 pb-28 sm:pt-20 sm:pb-32 lg:pt-24 lg:pb-36 2xl:pt-20 2xl:pb-32"
 	>
 		<div class="mx-auto max-w-4xl text-center 2xl:max-w-3xl">
-			<!-- Badge with Animation -->
-			<div
-				class="mb-8 inline-flex items-center gap-2 rounded-full border border-white/40 bg-black/25 px-4 py-2 backdrop-blur-sm transition-all hover:bg-black/35 {mounted
+			<!-- Launch announcement badge -->
+			<a
+				href="/blog/introducing-qa-studio-review"
+				class="mb-8 inline-flex max-w-full items-center gap-2 rounded-full border border-white/40 bg-black/25 px-4 py-2 backdrop-blur-sm transition-all hover:bg-black/35 {mounted
 					? 'animate-fade-in-down'
 					: 'opacity-0'}"
 			>
 				<svg
-					class="h-4 w-4 animate-pulse text-white"
+					class="h-4 w-4 shrink-0 animate-pulse text-white"
 					fill="currentColor"
 					viewBox="0 0 20 20"
+					aria-hidden="true"
 				>
 					<path
 						fill-rule="evenodd"
@@ -171,10 +173,13 @@
 						clip-rule="evenodd"
 					/>
 				</svg>
-				<span class="text-sm font-medium text-white"
-					>Built by QA Engineers, for QA Engineers</span
-				>
-			</div>
+				<span class="text-left text-sm font-medium text-white">
+					<span class="font-semibold">New: QA Studio Review</span>
+					<span class="text-white/85">
+						— open-source PR review. Your agent. Your keys.</span
+					>
+				</span>
+			</a>
 
 			<!-- Main Headline with Gradient -->
 			<h1
