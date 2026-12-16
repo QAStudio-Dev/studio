@@ -124,45 +124,21 @@
 	]}
 />
 
-<!-- Hero Section with Animated Background -->
-<div
-	class="relative min-h-[min(90vh,52rem)] overflow-hidden bg-gradient-to-br from-primary-500 via-primary-600 to-secondary-600 2xl:min-h-[min(72vh,44rem)]"
->
-	<!-- Animated Background Grid -->
-	<div class="absolute inset-0 opacity-20">
-		<div
-			class="absolute inset-0"
-			style="background-image: linear-gradient(rgba(255,255,255,.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.1) 1px, transparent 1px); background-size: 50px 50px;"
-		></div>
-	</div>
-
-	<!-- Floating Shapes -->
-	<div class="absolute inset-0 overflow-hidden">
-		<div
-			class="animate-float absolute top-20 left-1/4 h-48 w-48 rounded-full bg-white/5 blur-3xl md:h-64 md:w-64 2xl:h-56 2xl:w-56"
-		></div>
-		<div
-			class="animate-float-delayed absolute right-1/4 bottom-20 h-64 w-64 rounded-full bg-white/5 blur-3xl md:h-80 md:w-80 2xl:h-72 2xl:w-72"
-		></div>
-		<div
-			class="animate-float-slow absolute top-1/2 left-1/2 h-56 w-56 rounded-full bg-white/5 blur-3xl md:h-80 md:w-80 2xl:h-64 2xl:w-64"
-		></div>
-	</div>
-
-	<!-- Hero Content — extra bottom padding keeps white-text pills clear of the wave -->
+<!-- Hero Section -->
+<div class="qa-page relative min-h-[min(90vh,52rem)] overflow-hidden 2xl:min-h-[min(72vh,44rem)]">
 	<div
-		class="relative z-10 container mx-auto px-4 pt-16 pb-28 sm:pt-20 sm:pb-32 lg:pt-24 lg:pb-36 2xl:pt-20 2xl:pb-32"
+		class="relative z-10 qa-wrap pt-16 pb-28 sm:pt-20 sm:pb-32 lg:pt-24 lg:pb-36 2xl:pt-20 2xl:pb-32"
 	>
 		<div class="mx-auto max-w-4xl text-center 2xl:max-w-3xl">
 			<!-- Launch announcement badge -->
 			<a
 				href="/blog/introducing-qa-studio-review"
-				class="mb-8 inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-white/40 bg-black/25 px-4 py-2 backdrop-blur-sm transition-all hover:bg-black/35 {mounted
+				class="mb-8 inline-flex min-h-11 max-w-full items-center gap-2 rounded-base border border-qa-line bg-qa-surface px-4 py-2 transition-colors hover:border-qa-coral {mounted
 					? 'animate-fade-in-down'
 					: 'opacity-0'}"
 			>
 				<svg
-					class="h-4 w-4 shrink-0 animate-pulse text-white"
+					class="h-4 w-4 shrink-0 text-qa-coral"
 					fill="currentColor"
 					viewBox="0 0 20 20"
 					aria-hidden="true"
@@ -173,74 +149,38 @@
 						clip-rule="evenodd"
 					/>
 				</svg>
-				<span class="text-left text-sm font-medium text-white">
+				<span class="text-left text-sm font-medium text-qa-ink">
 					<span class="font-semibold">New: QA Studio Review</span>
-					<span class="text-white/85">
+					<span class="text-qa-copy">
 						— open-source PR review. Your agent. Your keys.</span
 					>
 				</span>
 			</a>
 
-			<!-- Main Headline with Gradient -->
 			<h1
-				class="mb-6 text-4xl leading-tight font-black text-white sm:text-5xl md:text-6xl lg:text-7xl {mounted
+				class="qa-title mx-auto mb-6 max-w-none {mounted
 					? 'animate-fade-in-up'
 					: 'opacity-0'}"
 			>
-				Test Management
-				<br />
-				<span class="bg-gradient-to-r from-white to-white/85 bg-clip-text text-transparent"
-					>Without the BS</span
-				>
+				Test management without the BS
 			</h1>
 
-			<!-- Subheading -->
 			<p
-				class="mb-10 text-lg leading-relaxed text-white/90 sm:text-xl lg:mb-12 {mounted
+				class="qa-lead mx-auto mb-10 lg:mb-12 {mounted
 					? 'animate-fade-in-up animation-delay-100'
 					: 'opacity-0'}"
 			>
-				<strong class="text-white">Open source test management platform.</strong>
-				<br />
-				Built for modern QA teams. No vendor lock-in.
+				Open source test management for modern QA teams. Organize cases, track automated
+				runs, and investigate failures — no vendor lock-in.
 			</p>
 
-			<!-- CTA Buttons -->
 			<div
 				class="mb-12 flex flex-col items-center justify-center gap-4 sm:mb-14 sm:flex-row lg:mb-16 {mounted
 					? 'animate-fade-in-up animation-delay-200'
 					: 'opacity-0'}"
 			>
-				<a
-					href="/projects/new"
-					class="group relative overflow-hidden rounded-base bg-white px-8 py-4 font-bold text-primary-600 shadow-2xl transition-all hover:scale-105 hover:shadow-white/20"
-				>
-					<span class="relative z-10">Start Building Now</span>
-					<div
-						class="absolute inset-0 -z-0 bg-gradient-to-r from-white/90 to-white opacity-0 transition-opacity group-hover:opacity-100"
-					></div>
-				</a>
-				<a
-					href="/docs"
-					class="group rounded-base border-2 border-white/40 bg-black/10 px-8 py-4 font-bold text-white backdrop-blur-sm transition-all hover:border-white hover:bg-white/15"
-				>
-					<span class="flex items-center gap-2">
-						Explore API
-						<svg
-							class="h-5 w-5 transition-transform group-hover:translate-x-1"
-							fill="none"
-							stroke="currentColor"
-							viewBox="0 0 24 24"
-						>
-							<path
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								stroke-width="2"
-								d="M13 7l5 5m0 0l-5 5m5-5H6"
-							/>
-						</svg>
-					</span>
-				</a>
+				<a href="/projects/new" class="btn qa-primary">Start building now</a>
+				<a href="/docs" class="btn qa-secondary">Explore API</a>
 			</div>
 
 			<!-- Feature Pills — opaque enough to stay readable if they near the wave -->
@@ -251,7 +191,7 @@
 			>
 				{#each ['Free to Start', 'Self-Host Option', 'Open Source', 'AI-Powered'] as feature}
 					<span
-						class="rounded-full border border-white/40 bg-black/25 px-4 py-2 text-sm font-medium text-white shadow-sm backdrop-blur-sm transition-all hover:bg-black/35"
+						class="rounded-base border border-qa-line bg-qa-surface px-4 py-2 text-sm font-medium text-qa-ink"
 					>
 						✓ {feature}
 					</span>
@@ -602,62 +542,34 @@
 </div>
 
 <!-- Social Proof / Why Choose -->
-<div
-	class="bg-gradient-to-br from-primary-50 to-secondary-50 py-16 lg:py-20 dark:from-surface-900 dark:to-surface-950"
->
-	<div class="container mx-auto px-4">
-		<div class="mx-auto max-w-4xl text-center">
-			<h2 class="mb-6 text-3xl font-black lg:text-4xl">Flexible for Every Team</h2>
-			<p class="mb-12 text-lg text-surface-600 dark:text-surface-400">
-				Start free, self-host for full control, or upgrade for enterprise features.
-			</p>
+<div class="qa-section border-t border-qa-line bg-qa-canvas">
+	<div class="qa-wrap text-center">
+		<h2 class="qa-heading mb-6">Flexible for every team</h2>
+		<p class="qa-lead mx-auto mb-12">
+			Start free, self-host for full control, or upgrade for enterprise features.
+		</p>
 
-			<div class="grid gap-6 md:grid-cols-3">
-				{#each [{ title: 'Free Tier', desc: 'Start with one project, unlimited test cases, and 10 AI analyses per month. Perfect for trying us out. Attachments retained for 7 days.' }, { title: 'Self-Hosted', desc: 'Deploy on your infrastructure. Unlimited everything including AI features. Your data, your rules.' }, { title: 'Pro Plan ($10/mo)', desc: 'Unlimited projects, team collaboration, unlimited AI trace analysis, priority support, and 30-day attachment retention.' }] as reason}
-					<div class="card p-6 text-left">
-						<h3 class="mb-2 text-xl font-bold text-primary-600 dark:text-primary-400">
-							{reason.title}
-						</h3>
-						<p class="text-surface-600 dark:text-surface-400">{reason.desc}</p>
-					</div>
-				{/each}
-			</div>
+		<div class="grid gap-6 md:grid-cols-3">
+			{#each [{ title: 'Free Tier', desc: 'Start with one project, unlimited test cases, and 10 AI analyses per month. Perfect for trying us out. Attachments retained for 7 days.' }, { title: 'Self-Hosted', desc: 'Deploy on your infrastructure. Unlimited everything including AI features. Your data, your rules.' }, { title: 'Pro Plan ($10/mo)', desc: 'Unlimited projects, team collaboration, unlimited AI trace analysis, priority support, and 30-day attachment retention.' }] as reason}
+				<article class="card qa-panel text-left">
+					<h3 class="qa-subheading">{reason.title}</h3>
+					<p class="mt-3">{reason.desc}</p>
+				</article>
+			{/each}
 		</div>
 	</div>
 </div>
 
 <!-- Final CTA -->
-<div class="container mx-auto px-4 py-16 lg:py-20">
-	<div class="mx-auto max-w-4xl overflow-hidden card border-2 border-primary-500/20">
-		<div
-			class="relative bg-gradient-to-br from-primary-500 to-secondary-600 p-8 text-center text-white sm:p-10 lg:p-12"
-		>
-			<div
-				class="absolute inset-0 opacity-10"
-				style="background-image: linear-gradient(rgba(255,255,255,.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.1) 1px, transparent 1px); background-size: 30px 30px;"
-			></div>
-			<div class="relative">
-				<h2 class="mb-4 text-3xl font-black sm:text-4xl">
-					Ready to Ship Quality Software?
-				</h2>
-				<p class="mb-8 text-lg text-white/90 sm:text-xl">
-					Join QA teams who stopped wasting time on complex tools and started shipping.
-				</p>
-				<div class="flex flex-col justify-center gap-4 sm:flex-row">
-					<a
-						href="/projects/new"
-						class="rounded-base bg-white px-8 py-4 font-bold text-primary-600 shadow-xl transition-all hover:scale-105 hover:shadow-white/20"
-					>
-						Start Your First Project
-					</a>
-					<a
-						href="/docs"
-						class="rounded-base border-2 border-white/30 px-8 py-4 font-bold text-white backdrop-blur-sm transition-all hover:bg-white/10"
-					>
-						Read the Docs
-					</a>
-				</div>
-			</div>
+<div class="qa-section border-t border-qa-line">
+	<div class="qa-wrap max-w-4xl text-center">
+		<h2 class="qa-heading mb-4">Ready to ship quality software?</h2>
+		<p class="qa-lead mx-auto mb-8">
+			Join QA teams who stopped wasting time on complex tools and started shipping.
+		</p>
+		<div class="flex flex-col justify-center gap-4 sm:flex-row">
+			<a href="/projects/new" class="btn qa-primary">Start your first project</a>
+			<a href="/docs" class="btn qa-secondary">Read the docs</a>
 		</div>
 	</div>
 </div>

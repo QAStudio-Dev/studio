@@ -61,16 +61,12 @@
 />
 
 <!-- Hero Section -->
-<section
-	class="bg-gradient-to-br from-primary-500 via-primary-600 to-secondary-600 py-20 text-white"
->
-	<div class="container mx-auto px-4">
-		<div class="mx-auto max-w-3xl text-center">
-			<h1 class="mb-4 text-5xl font-bold">Simple, Transparent Pricing</h1>
-			<p class="text-xl text-white/90">
-				Choose between our hosted platform or self-host the open source version
-			</p>
-		</div>
+<section class="qa-page qa-section border-b border-qa-line">
+	<div class="qa-wrap max-w-3xl text-center">
+		<h1 class="qa-title mx-auto mb-4 max-w-none">Simple, transparent pricing</h1>
+		<p class="qa-lead mx-auto">
+			Choose between our hosted platform or self-host the open source version.
+		</p>
 	</div>
 </section>
 
@@ -636,30 +632,18 @@
 </section>
 
 <!-- CTA Section -->
-<section
-	class="bg-gradient-to-br from-primary-500 via-primary-600 to-secondary-600 py-20 text-white"
->
-	<div class="container mx-auto px-4">
-		<div class="mx-auto max-w-3xl text-center">
-			<h2 class="mb-4 text-3xl font-bold lg:text-4xl">Ready to Get Started?</h2>
-			<p class="mb-8 text-lg text-white/90">
-				Install QA Studio in minutes. No credit card required.
-			</p>
-			<div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
-				<a
-					href="/signup"
-					class="btn w-full bg-white text-primary-600 btn-lg hover:bg-white/90 sm:w-auto"
-				>
-					<Download class="mr-2 h-5 w-5" />
-					Get Started Free
-				</a>
-				<a
-					href="/contact-sales"
-					class="btn w-full border-2 border-white/80 bg-transparent text-white btn-lg hover:bg-white/10 sm:w-auto"
-				>
-					Contact Sales
-				</a>
-			</div>
+<section class="qa-section border-t border-qa-line bg-qa-canvas">
+	<div class="qa-wrap max-w-3xl text-center">
+		<h2 class="qa-heading mb-4">Ready to get started?</h2>
+		<p class="qa-lead mx-auto mb-8">
+			Install QA Studio in minutes. No credit card required.
+		</p>
+		<div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
+			<a href="/signup" class="btn qa-primary w-full sm:w-auto">
+				<Download class="mr-2 h-5 w-5" />
+				Get started free
+			</a>
+			<a href="/contact-sales" class="btn qa-secondary w-full sm:w-auto">Contact sales</a>
 		</div>
 	</div>
 </section>

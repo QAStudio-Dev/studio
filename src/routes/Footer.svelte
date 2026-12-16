@@ -40,7 +40,15 @@
 			<!-- Brand Section -->
 			<div class="lg:col-span-1">
 				<a href="/" class="mb-4 inline-flex items-center gap-2" aria-label="QA Studio home">
-					<img src="/full.svg" alt="QA Studio" class="h-6" width="100" height="24" />
+					<span class="qa-logo-plate">
+						<img
+							src="/qa-logo-clean.svg"
+							alt="QA Studio"
+							class="qa-logo"
+							width="80"
+							height="49"
+						/>
+					</span>
 				</a>
 				<p class="mb-4 text-sm text-surface-600-400">
 					Modern test management built by QA engineers, for QA engineers.
@@ -50,7 +58,7 @@
 						href="https://github.com/QAStudio-Dev/studio"
 						target="_blank"
 						rel="noopener noreferrer"
-						class="flex h-8 w-8 items-center justify-center rounded-base bg-surface-200-800 text-surface-700-300 transition-colors hover:bg-primary-500 hover:text-white"
+						class="flex h-8 w-8 items-center justify-center rounded-base bg-surface-200-800 text-surface-700-300 transition-colors hover:bg-primary-500 hover:text-[var(--color-qa-action)]"
 						aria-label="GitHub"
 					>
 						<svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
@@ -65,7 +73,7 @@
 						href="https://www.linkedin.com/company/qa-studio-dev"
 						target="_blank"
 						rel="noopener noreferrer"
-						class="flex h-8 w-8 items-center justify-center rounded-base bg-surface-200-800 text-surface-700-300 transition-colors hover:bg-primary-500 hover:text-white"
+						class="flex h-8 w-8 items-center justify-center rounded-base bg-surface-200-800 text-surface-700-300 transition-colors hover:bg-primary-500 hover:text-[var(--color-qa-action)]"
 						aria-label="LinkedIn"
 					>
 						<svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
@@ -78,7 +86,7 @@
 						href="https://discord.gg/rw3UfdB9pN"
 						target="_blank"
 						rel="noopener noreferrer"
-						class="flex h-8 w-8 items-center justify-center rounded-base bg-surface-200-800 text-surface-700-300 transition-colors hover:bg-primary-500 hover:text-white"
+						class="flex h-8 w-8 items-center justify-center rounded-base bg-surface-200-800 text-surface-700-300 transition-colors hover:bg-primary-500 hover:text-[var(--color-qa-action)]"
 						aria-label="Discord"
 					>
 						<svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">

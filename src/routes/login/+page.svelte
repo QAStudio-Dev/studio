@@ -122,40 +122,23 @@
 	<title>Login - QA Studio</title>
 </svelte:head>
 
-<div
-	class="min-h-screen bg-gradient-to-br from-primary-50 via-surface-50 to-secondary-50 dark:from-surface-950 dark:via-surface-900 dark:to-surface-950"
->
-	<!-- Background pattern overlay -->
-	<div
-		class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiMwMDAiIGZpbGwtb3BhY2l0eT0iMC4wMiI+PHBhdGggZD0iTTM2IDE0YzAtOC44MzcgNy4xNjMtMTYgMTYtMTZzMTYgNy4xNjMgMTYgMTYtNy4xNjMgMTYtMTYgMTYtMTYtNy4xNjMtMTYtMTZ6TTIgMzBjMC04LjgzNyA3LjE2My0xNiAxNi0xNnMxNiA3LjE2MyAxNiAxNi03LjE2MyAxNi0xNiAxNi0xNi03LjE2My0xNi0xNnoiLz48L2c+PC9nPjwvc3ZnPg==')] opacity-40"
-	></div>
-
+<div class="min-h-screen bg-[var(--color-qa-canvas)]">
 	<div class="relative flex min-h-screen items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
 		<div class="w-full max-w-md">
 			<!-- Logo and branding -->
 			<div class="mb-8 text-center">
 				<div class="mb-4 flex justify-center">
-					<div
-						class="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-secondary-500 shadow-lg shadow-primary-500/30"
-					>
-						<svg
-							class="h-8 w-8 text-white"
-							fill="none"
-							stroke="currentColor"
-							viewBox="0 0 24 24"
-						>
-							<path
-								stroke-linecap="round"
-								stroke-linejoin="round"
-								stroke-width="2"
-								d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-							/>
-						</svg>
-					</div>
+					<span class="qa-logo-plate">
+						<img
+							src="/qa-logo-clean.svg"
+							alt="QA Studio"
+							class="qa-logo"
+							width="80"
+							height="49"
+						/>
+					</span>
 				</div>
-				<h1 class="text-3xl font-bold tracking-tight text-surface-900 dark:text-white">
-					Welcome Back
-				</h1>
+				<h1 class="qa-heading tracking-tight">Welcome Back</h1>
 				<p class="mt-2 text-sm text-surface-600 dark:text-surface-400">
 					Sign in to continue to QA Studio
 				</p>

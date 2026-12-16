@@ -140,7 +140,15 @@
 					class="flex items-center gap-2 transition-opacity hover:opacity-80"
 					aria-label={isAuthenticated ? 'QA Studio dashboard' : 'QA Studio home'}
 				>
-					<img src="/full.svg" alt="QA Studio" class="h-8" width="133" height="32" />
+					<span class="qa-logo-plate">
+						<img
+							src="/qa-logo-clean.svg"
+							alt="QA Studio"
+							class="qa-logo"
+							width="80"
+							height="49"
+						/>
+					</span>
 				</a>
 
 				<!-- Project Selector (next to logo) -->
