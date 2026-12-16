@@ -1,0 +1,14 @@
+# App-specific review policy for QA Studio (SvelteKit 2 + Svelte 5 + Prisma).
+# Built-in Framework notes already cover common Svelte 5 pitfalls for .svelte /
+# +page* / +layout* / +server / hooks.server changes.
+
+ignore: []
+guidance: |
+  Prefer runes and $app/state over export let, on:click, and $app/stores in new code.
+  Guard client fetches with a request generation so stale responses cannot win.
+  After invalidateAll, if keyed list children show stale rows, reset their pagination markers.
+  Keep secrets and tokens server-only; never expose SESSION_SECRET, encryption keys, or API credentials to the client.
+  Treat form actions and +server routes as untrusted input; validate ownership and project access before mutations.
+  Prisma changes must keep migrations additive and reversible; do not suggest reset/force-push against shared databases.
+minSeverity: medium
+maxComments: 5

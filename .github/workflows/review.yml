@@ -1,0 +1,52 @@
+name: PR review
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review, closed]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number to review
+        type: string
+        required: true
+      head_sha:
+        description: Full 40-character PR head commit SHA approved for review
+        type: string
+        required: true
+
+permissions: {}
+concurrency:
+  group: qa-studio-review-${{ github.event.pull_request.number || inputs.pr_number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: >-
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       !github.event.pull_request.draft &&
+       github.event.pull_request.user.login != 'dependabot[bot]') ||
+      (github.event_name == 'workflow_dispatch' &&
+       github.ref == format('refs/heads/{0}', github.event.repository.default_branch))
+    permissions:
+      contents: write
+      pull-requests: write
+    # Floating major tag: always tracks the latest v0.x release.
+    uses: qastudio-dev/review/.github/workflows/review.yml@v0
+    with:
+      adapter: grok
+      model: grok-4.7
+      # Per-request budget (ms). Default is 30 minutes; raise for large multi-batch PRs.
+      timeout_ms: "1800000"
+      # Inject .qastudio/learnings from the PR base into analyze prompts.
+      enable_learnings: true
+      # After merge, open a unique learnings PR under .qastudio/learnings/
+      # (branch qa-studio/learnings-<pr>-<shortsha>). Also enable:
+      # Settings → Actions → General → Workflow permissions →
+      # "Allow GitHub Actions to create and approve pull requests".
+      enable_learnings_pr: true
+    secrets:
+      review_api_key: ${{ secrets.GROK_BUILD_API_KEY }}
+      # Optional: squash-merge learnings PRs only (github.token still creates the
+      # branch/PR). PAT must be a different identity; classic `repo` or fine-grained
+      # Contents + Pull requests write. Leave unset for a human merge.
+      # learnings_merge_token: ${{ secrets.LEARNINGS_MERGE_TOKEN }}
