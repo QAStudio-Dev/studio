@@ -43,7 +43,13 @@
 	<script>
 		// Initialize theme before page renders to prevent flash
 		(function () {
-			const mode = localStorage.getItem('mode') || 'light';
+			var mode = 'light';
+			try {
+				var stored = localStorage.getItem('mode');
+				if (stored === 'light' || stored === 'dark') mode = stored;
+			} catch (_) {
+				/* storage denied — keep light for this page */
+			}
 			document.documentElement.setAttribute('data-mode', mode);
 		})();
 	</script>

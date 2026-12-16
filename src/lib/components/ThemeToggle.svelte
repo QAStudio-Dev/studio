@@ -5,20 +5,30 @@
 	let checked = $state(false);
 
 	$effect(() => {
-		const mode = localStorage.getItem('mode') || 'light';
+		let mode = 'light';
+		try {
+			const stored = localStorage.getItem('mode');
+			if (stored === 'light' || stored === 'dark') mode = stored;
+		} catch {
+			/* storage denied */
+		}
 		checked = mode === 'dark';
 	});
 
 	const onCheckedChange = (event: { checked: boolean }) => {
 		const mode = event.checked ? 'dark' : 'light';
 		document.documentElement.setAttribute('data-mode', mode);
-		localStorage.setItem('mode', mode);
+		try {
+			localStorage.setItem('mode', mode);
+		} catch {
+			/* still apply mode for this page if persistence fails */
+		}
 		checked = event.checked;
 	};
 </script>
 
-<Switch {checked} {onCheckedChange}>
-	<Switch.Control>
+<Switch {checked} {onCheckedChange} name="dark-mode">
+	<Switch.Control aria-label="Dark mode">
 		<Switch.Thumb>
 			<Switch.Context>
 				{#snippet children(switch_)}
@@ -31,5 +41,5 @@
 			</Switch.Context>
 		</Switch.Thumb>
 	</Switch.Control>
-	<Switch.HiddenInput />
+	<Switch.HiddenInput aria-label="Dark mode" />
 </Switch>
