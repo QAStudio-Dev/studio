@@ -86,7 +86,7 @@
 		<div class="card rounded-container p-8">
 			<div class="mb-8 text-center">
 				<div class="mb-4 flex justify-center">
-					<QaLogo />
+					<QaLogo variant="wordmark" />
 				</div>
 				<h1 class="qa-heading">Create account</h1>
 				<p class="mt-2 text-qa-copy">Get started with QA Studio</p>

@@ -1,7 +1,7 @@
 # QA Studio
 
 <div align="center">
-  <img src="static/qa-logo-clean.svg" alt="QA Studio Logo" width="300">
+  <img src="static/qa-wordmark-on-light.png" alt="QA Studio" width="420">
 
   <p><strong>Modern Test Management Without the BS</strong></p>
 

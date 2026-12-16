@@ -9,7 +9,7 @@ backend:
 # local_backend: true
 
 site_url: https://qastudio.dev
-logo_url: /full.svg # QA Studio logo
+logo_url: /qa-wordmark-on-light.png # QA Studio wordmark
 
 media_folder: 'static/images/blog' # files live in the repo
 public_folder: '/images/blog' # URL that the site uses
