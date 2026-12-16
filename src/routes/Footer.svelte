@@ -41,7 +41,11 @@
 		<div class="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
 			<!-- Brand Section -->
 			<div class="lg:col-span-1">
-				<a href="/" class="mb-4 inline-flex items-center gap-2" aria-label="QA Studio home">
+				<a
+					href="/"
+					class="mb-4 inline-flex min-h-11 items-center gap-2"
+					aria-label="QA Studio home"
+				>
 					<QaLogo variant="wordmark" width={200} height={34} />
 				</a>
 				<p class="mb-4 text-sm text-surface-600-400">
