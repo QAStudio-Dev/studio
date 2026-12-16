@@ -7,3 +7,6 @@ bun.lockb
 
 # Miscellaneous
 /static/
+
+# QA Studio Review learnings (machine-written; do not Prettier)
+.qastudio/
