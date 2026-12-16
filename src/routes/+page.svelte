@@ -3,6 +3,7 @@
 	import { Calendar, ArrowRight } from '@lucide/svelte';
 	import { JsonLd } from 'svelte-meta-tags';
 	import { SITE_URL } from '$lib/site';
+	import QaLogo from '$lib/components/QaLogo.svelte';
 
 	let { data } = $props();
 	let { posts } = $derived(data);
@@ -12,6 +13,13 @@
 	onMount(() => {
 		mounted = true;
 	});
+
+	const previewRows = [
+		{ name: 'Checkout · guest cart recovers after refresh', status: 'passed', detail: '42s' },
+		{ name: 'Auth · TOTP challenge on staging admin', status: 'failed', detail: 'timeout' },
+		{ name: 'Billing · invoice PDF downloads', status: 'review', detail: 'flaky' },
+		{ name: 'API · run results webhook payload', status: 'passed', detail: '18s' }
+	] as const;
 
 	function formatDate(date: string) {
 		return new Date(date).toLocaleDateString('en-US', {
@@ -125,121 +133,154 @@
 />
 
 <!-- Hero Section -->
-<div class="qa-page relative min-h-[min(90vh,52rem)] overflow-hidden 2xl:min-h-[min(72vh,44rem)]">
-	<div
-		class="qa-wrap relative z-10 pt-16 pb-28 sm:pt-20 sm:pb-32 lg:pt-24 lg:pb-36 2xl:pt-20 2xl:pb-32"
-	>
-		<div class="mx-auto max-w-4xl text-center 2xl:max-w-3xl">
-			<!-- Launch announcement badge -->
-			<a
-				href="/blog/introducing-qa-studio-review"
-				class="mb-8 inline-flex min-h-11 max-w-full items-center gap-2 rounded-base border border-qa-line bg-qa-surface px-4 py-2 transition-colors hover:border-qa-coral {mounted
-					? 'animate-fade-in-down'
-					: 'opacity-0'}"
-			>
-				<svg
-					class="h-4 w-4 shrink-0 text-qa-coral"
-					fill="currentColor"
-					viewBox="0 0 20 20"
-					aria-hidden="true"
+<section class="home-hero qa-page relative overflow-hidden" aria-labelledby="home-hero-title">
+	<div class="home-hero__atmosphere" aria-hidden="true"></div>
+	<div class="home-hero__grid" aria-hidden="true"></div>
+
+	<div class="qa-wrap relative z-10 pt-14 pb-16 sm:pt-16 sm:pb-20 lg:pt-20 lg:pb-24">
+		<div
+			class="grid items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14 xl:gap-16"
+		>
+			<div class="min-w-0">
+				<p
+					class="home-hero__brand flex items-center gap-3 {mounted
+						? 'animate-fade-in-up'
+						: 'opacity-0'}"
 				>
-					<path
-						fill-rule="evenodd"
-						d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-						clip-rule="evenodd"
-					/>
-				</svg>
-				<span class="text-left text-sm font-medium text-qa-ink">
-					<span class="font-semibold">New: QA Studio Review</span>
-					<span class="text-qa-copy">
-						— open-source PR review. Your agent. Your keys.</span
+					<QaLogo class="home-hero__mark" width={112} height={68} />
+					<span class="home-hero__wordmark">QA Studio</span>
+				</p>
+
+				<h1
+					id="home-hero-title"
+					class="qa-title mb-5 max-w-[14ch] {mounted
+						? 'animate-fade-in-up animation-delay-100'
+						: 'opacity-0'}"
+				>
+					Test management without the BS
+				</h1>
+
+				<p
+					class="qa-lead mb-8 max-w-[36ch] {mounted
+						? 'animate-fade-in-up animation-delay-150'
+						: 'opacity-0'}"
+				>
+					Organize cases, track automated runs, and investigate failures in one
+					open-source platform — no vendor lock-in.
+				</p>
+
+				<div
+					class="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap {mounted
+						? 'animate-fade-in-up animation-delay-200'
+						: 'opacity-0'}"
+				>
+					<a href="/projects/new" class="qa-primary btn">Start building now</a>
+					<a href="/docs" class="qa-secondary btn">Explore API</a>
+				</div>
+
+				<p
+					class="text-sm text-qa-copy {mounted
+						? 'animate-fade-in animation-delay-300'
+						: 'opacity-0'}"
+				>
+					<a href="/blog/introducing-qa-studio-review" class="qa-link"
+						>New: QA Studio Review</a
 					>
-				</span>
-			</a>
-
-			<h1
-				class="qa-title mx-auto mb-6 max-w-none {mounted
-					? 'animate-fade-in-up'
-					: 'opacity-0'}"
-			>
-				Test management without the BS
-			</h1>
-
-			<p
-				class="qa-lead mx-auto mb-10 lg:mb-12 {mounted
-					? 'animate-fade-in-up animation-delay-100'
-					: 'opacity-0'}"
-			>
-				Open source test management for modern QA teams. Organize cases, track automated
-				runs, and investigate failures — no vendor lock-in.
-			</p>
+					— open-source PR review with your agent and your keys.
+				</p>
+			</div>
 
 			<div
-				class="mb-12 flex flex-col items-center justify-center gap-4 sm:mb-14 sm:flex-row lg:mb-16 {mounted
+				class="home-preview relative {mounted
 					? 'animate-fade-in-up animation-delay-200'
 					: 'opacity-0'}"
+				aria-hidden="true"
 			>
-				<a href="/projects/new" class="qa-primary btn">Start building now</a>
-				<a href="/docs" class="qa-secondary btn">Explore API</a>
-			</div>
-
-			<!-- Feature Pills — opaque enough to stay readable if they near the wave -->
-			<div
-				class="flex flex-wrap justify-center gap-3 {mounted
-					? 'animate-fade-in animation-delay-300'
-					: 'opacity-0'}"
-			>
-				{#each ['Free to Start', 'Self-Host Option', 'Open Source', 'AI-Powered'] as feature}
-					<span
-						class="rounded-base border border-qa-line bg-qa-surface px-4 py-2 text-sm font-medium text-qa-ink"
-					>
-						✓ {feature}
-					</span>
-				{/each}
-			</div>
-		</div>
-	</div>
-
-	<!-- Wave Divider — two tiled periods scroll slowly for a seamless loop -->
-	<div
-		class="hero-wave pointer-events-none absolute right-0 bottom-0 left-0 overflow-hidden"
-		aria-hidden="true"
-	>
-		<svg
-			class="hero-wave__svg block h-[4.5rem] w-[200%] sm:h-24 lg:h-[7.5rem]"
-			viewBox="0 0 2880 120"
-			preserveAspectRatio="none"
-			xmlns="http://www.w3.org/2000/svg"
-		>
-			<!-- Period edges meet at y=56 so the -50% translate loops without a jump -->
-			<path
-				d="M0,56C160,72 320,92 480,84C640,76 800,44 960,48C1120,52 1280,72 1440,56C1600,72 1760,92 1920,84C2080,76 2240,44 2400,48C2560,52 2720,72 2880,56L2880,120L0,120Z"
-				fill="var(--color-surface-50)"
-				class="dark:fill-[var(--color-surface-950)]"
-			/>
-		</svg>
-	</div>
-</div>
-
-<!-- Stats Section -->
-<div class="bg-surface-50 py-12 lg:py-16 dark:bg-surface-950">
-	<div class="container mx-auto px-4">
-		<div class="mx-auto grid max-w-4xl grid-cols-2 gap-6 md:grid-cols-4 md:gap-8">
-			{#each [{ value: '<5min', label: 'Setup Time' }, { value: '1 Free', label: 'Project' }, { value: '100%', label: 'Open Source' }, { value: 'AI', label: 'Diagnostics' }] as stat}
-				<div class="text-center">
-					<div
-						class="mb-2 text-3xl font-black text-primary-600 sm:text-4xl dark:text-primary-400"
-					>
-						{stat.value}
+				<div class="home-preview__glow"></div>
+				<div class="home-preview__frame">
+					<div class="home-preview__chrome">
+						<span class="home-preview__dot"></span>
+						<span class="home-preview__dot"></span>
+						<span class="home-preview__dot"></span>
+						<span class="home-preview__chrome-label">Run · checkout-smoke</span>
 					</div>
-					<div class="text-sm font-medium text-surface-700 dark:text-surface-300">
-						{stat.label}
+					<div class="home-preview__meta">
+						<span class="home-preview__meta-item">
+							<span class="home-preview__status home-preview__status--passed"></span>
+							Passed 12
+						</span>
+						<span class="home-preview__meta-item">
+							<span class="home-preview__status home-preview__status--failed"></span>
+							Failed 1
+						</span>
+						<span class="home-preview__meta-item">
+							<span class="home-preview__status home-preview__status--review"></span>
+							Needs review 1
+						</span>
 					</div>
+					<ul class="home-preview__list">
+						{#each previewRows as row, i}
+							<li
+								class="home-preview__row"
+								style="--row-delay: {(i + 1) * 90}ms"
+								class:home-preview__row--enter={mounted}
+							>
+								<span
+									class="home-preview__status home-preview__status--{row.status}"
+								></span>
+								<span class="home-preview__name">{row.name}</span>
+								<span class="home-preview__detail">{row.detail}</span>
+							</li>
+						{/each}
+					</ul>
 				</div>
-			{/each}
+			</div>
 		</div>
 	</div>
-</div>
+</section>
+
+<!-- Outcomes Section -->
+<section
+	class="home-outcomes qa-page border-t border-qa-line bg-qa-surface"
+	aria-labelledby="home-outcomes-title"
+>
+	<div class="qa-wrap qa-section">
+		<div class="mb-10 max-w-2xl lg:mb-12">
+			<h2 id="home-outcomes-title" class="qa-heading mb-3">From cases to clear results</h2>
+			<p class="qa-lead">
+				One place to plan what to test, watch automated runs land, and open the failures
+				that need a human.
+			</p>
+		</div>
+
+		<div class="grid gap-6 md:grid-cols-3">
+			<article class="home-outcome">
+				<p class="home-outcome__step">01</p>
+				<h3 class="qa-subheading mb-3">Plan the suite</h3>
+				<p>
+					Group related cases by release and keep ownership next to the work, not in a
+					spreadsheet.
+				</p>
+			</article>
+			<article class="home-outcome">
+				<p class="home-outcome__step">02</p>
+				<h3 class="qa-subheading mb-3">Watch the run</h3>
+				<p>
+					Playwright results stream into the same project so you can scan pass, fail, and
+					flaky without switching tools.
+				</p>
+			</article>
+			<article class="home-outcome">
+				<p class="home-outcome__step">03</p>
+				<h3 class="qa-subheading mb-3">Investigate fast</h3>
+				<p>
+					Open the failing test with context, traces, and AI notes when you want a second
+					opinion.
+				</p>
+			</article>
+		</div>
+	</div>
+</section>
 
 <!-- Features Section with Bento Grid -->
 <div class="container mx-auto px-4 py-16 lg:py-20">
@@ -667,34 +708,218 @@
 {/if}
 
 <style>
-	@keyframes float {
-		0%,
-		100% {
-			transform: translateY(0px);
-		}
-		50% {
-			transform: translateY(-20px);
+	.home-hero {
+		isolation: isolate;
+	}
+
+	.home-hero__atmosphere {
+		pointer-events: none;
+		position: absolute;
+		inset: -10% -5% auto;
+		height: min(42rem, 90%);
+		background:
+			radial-gradient(
+				ellipse 55% 45% at 12% 18%,
+				color-mix(in srgb, var(--color-qa-coral) 18%, transparent),
+				transparent 70%
+			),
+			radial-gradient(
+				ellipse 50% 40% at 88% 12%,
+				color-mix(in srgb, var(--color-qa-ink) 10%, transparent),
+				transparent 72%
+			),
+			linear-gradient(
+				180deg,
+				color-mix(in srgb, var(--color-qa-ink) 4%, var(--color-qa-canvas)) 0%,
+				var(--color-qa-canvas) 72%
+			);
+	}
+
+	.home-hero__grid {
+		pointer-events: none;
+		position: absolute;
+		inset: 0;
+		opacity: 0.35;
+		background-image:
+			linear-gradient(
+				color-mix(in srgb, var(--color-qa-line) 70%, transparent) 1px,
+				transparent 1px
+			),
+			linear-gradient(
+				90deg,
+				color-mix(in srgb, var(--color-qa-line) 70%, transparent) 1px,
+				transparent 1px
+			);
+		background-size: 48px 48px;
+		mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 78%);
+	}
+
+	.home-hero__brand {
+		margin-block: 0 2.5rem;
+	}
+
+	@media (min-width: 40rem) {
+		.home-hero__brand {
+			margin-bottom: 3rem;
 		}
 	}
 
-	@keyframes float-delayed {
-		0%,
-		100% {
-			transform: translateY(0px);
-		}
-		50% {
-			transform: translateY(-30px);
-		}
+	.home-hero__wordmark {
+		font-family: var(--font-qa-display);
+		font-size: clamp(1.75rem, 1.2rem + 1.5vw, 2.25rem);
+		font-weight: 700;
+		letter-spacing: -0.03em;
+		line-height: 1;
+		color: var(--color-qa-ink);
 	}
 
-	@keyframes float-slow {
-		0%,
-		100% {
-			transform: translateY(0px);
-		}
-		50% {
-			transform: translateY(-15px);
-		}
+	:global(.home-hero__mark.qa-logo-wrap) {
+		flex-shrink: 0;
+	}
+
+	:global(.home-hero__mark .qa-logo) {
+		width: clamp(5.5rem, 8vw, 7rem);
+		height: auto;
+	}
+
+	.home-preview {
+		min-height: 18rem;
+	}
+
+	.home-preview__glow {
+		pointer-events: none;
+		position: absolute;
+		inset: 12% 8% auto;
+		height: 70%;
+		border-radius: 50%;
+		background: color-mix(in srgb, var(--color-qa-coral) 22%, transparent);
+		filter: blur(42px);
+		opacity: 0.55;
+		animation: home-preview-breathe 7s ease-in-out infinite;
+	}
+
+	.home-preview__frame {
+		position: relative;
+		overflow: hidden;
+		border: 1px solid var(--color-qa-line);
+		border-radius: 0.75rem;
+		background: var(--color-qa-surface);
+		box-shadow: 0 18px 48px color-mix(in srgb, var(--color-qa-ink) 10%, transparent);
+	}
+
+	.home-preview__chrome {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.75rem 1rem;
+		border-bottom: 1px solid var(--color-qa-line);
+		background: color-mix(in srgb, var(--color-qa-canvas) 70%, var(--color-qa-surface));
+	}
+
+	.home-preview__dot {
+		width: 0.55rem;
+		height: 0.55rem;
+		border-radius: 999px;
+		background: var(--color-qa-line);
+	}
+
+	.home-preview__chrome-label {
+		margin-left: 0.5rem;
+		font: 600 0.75rem / 1.2 var(--font-qa-body);
+		color: var(--color-qa-copy);
+		letter-spacing: 0.01em;
+	}
+
+	.home-preview__meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.75rem 1rem;
+		padding: 0.85rem 1rem 0.35rem;
+	}
+
+	.home-preview__meta-item {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		font: 600 0.75rem / 1.2 var(--font-qa-body);
+		color: var(--color-qa-ink);
+	}
+
+	.home-preview__list {
+		margin: 0;
+		padding: 0.5rem 0.65rem 0.85rem;
+		list-style: none;
+	}
+
+	.home-preview__row {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 0.65rem;
+		padding: 0.7rem 0.75rem;
+		border-radius: 0.5rem;
+		opacity: 0;
+		transform: translateY(10px);
+	}
+
+	.home-preview__row--enter {
+		animation: home-preview-row 520ms ease-out forwards;
+		animation-delay: var(--row-delay, 0ms);
+	}
+
+	.home-preview__row:nth-child(odd) {
+		background: color-mix(in srgb, var(--color-qa-canvas) 80%, transparent);
+	}
+
+	.home-preview__name {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font: 600 0.875rem / 1.35 var(--font-qa-body);
+		color: var(--color-qa-ink);
+	}
+
+	.home-preview__detail {
+		font:
+			400 0.75rem / 1.2 ui-monospace,
+			SFMono-Regular,
+			Menlo,
+			monospace;
+		color: var(--color-qa-copy);
+		text-transform: lowercase;
+	}
+
+	.home-preview__status {
+		width: 0.55rem;
+		height: 0.55rem;
+		border-radius: 999px;
+		flex-shrink: 0;
+	}
+
+	.home-preview__status--passed {
+		background: var(--color-qa-success);
+	}
+
+	.home-preview__status--failed {
+		background: var(--color-qa-error);
+	}
+
+	.home-preview__status--review {
+		background: var(--color-qa-warning);
+	}
+
+	.home-outcome {
+		padding: 1.25rem 0;
+		border-top: 1px solid var(--color-qa-line);
+	}
+
+	.home-outcome__step {
+		margin: 0 0 0.75rem;
+		font-family: var(--font-qa-display);
+		font-size: 0.875rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		color: var(--color-qa-coral);
 	}
 
 	@keyframes fade-in {
@@ -709,7 +934,7 @@
 	@keyframes fade-in-up {
 		from {
 			opacity: 0;
-			transform: translateY(20px);
+			transform: translateY(24px);
 		}
 		to {
 			opacity: 1;
@@ -717,39 +942,31 @@
 		}
 	}
 
-	@keyframes fade-in-down {
-		from {
-			opacity: 0;
-			transform: translateY(-20px);
-		}
+	@keyframes home-preview-row {
 		to {
 			opacity: 1;
 			transform: translateY(0);
 		}
 	}
 
-	.animate-float {
-		animation: float 6s ease-in-out infinite;
-	}
-
-	.animate-float-delayed {
-		animation: float-delayed 8s ease-in-out infinite;
-	}
-
-	.animate-float-slow {
-		animation: float-slow 10s ease-in-out infinite;
+	@keyframes home-preview-breathe {
+		0%,
+		100% {
+			opacity: 0.4;
+			transform: scale(0.96);
+		}
+		50% {
+			opacity: 0.7;
+			transform: scale(1.04);
+		}
 	}
 
 	.animate-fade-in {
-		animation: fade-in 0.8s ease-out forwards;
+		animation: fade-in 0.7s ease-out forwards;
 	}
 
 	.animate-fade-in-up {
-		animation: fade-in-up 0.8s ease-out forwards;
-	}
-
-	.animate-fade-in-down {
-		animation: fade-in-down 0.8s ease-out forwards;
+		animation: fade-in-up 0.7s ease-out forwards;
 	}
 
 	.animation-delay-100 {
@@ -768,35 +985,19 @@
 		animation-delay: 0.3s;
 	}
 
-	.hero-wave__svg {
-		animation:
-			hero-wave-drift 12s linear infinite,
-			hero-wave-bob 6s ease-in-out infinite;
-		will-change: transform;
-	}
-
-	@keyframes hero-wave-drift {
-		from {
-			transform: translate3d(0, 0, 0);
-		}
-		to {
-			transform: translate3d(-50%, 0, 0);
-		}
-	}
-
-	@keyframes hero-wave-bob {
-		0%,
-		100% {
-			translate: 0 0;
-		}
-		50% {
-			translate: 0 6px;
-		}
-	}
-
 	@media (prefers-reduced-motion: reduce) {
-		.hero-wave__svg {
+		.home-preview__glow,
+		.home-preview__row--enter,
+		.animate-fade-in,
+		.animate-fade-in-up {
 			animation: none;
+		}
+
+		.home-preview__row,
+		.animate-fade-in,
+		.animate-fade-in-up {
+			opacity: 1;
+			transform: none;
 		}
 	}
 </style>
