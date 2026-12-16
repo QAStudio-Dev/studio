@@ -36,7 +36,7 @@ jobs:
       adapter: grok
       model: grok-4.7
       # Per-request budget (ms). Default is 30 minutes; raise for large multi-batch PRs.
-      timeout_ms: "1800000"
+      timeout_ms: '1800000'
       # Inject .qastudio/learnings from the PR base into analyze prompts.
       enable_learnings: true
       # After merge, open a unique learnings PR under .qastudio/learnings/
