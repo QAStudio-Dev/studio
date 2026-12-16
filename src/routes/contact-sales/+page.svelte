@@ -82,11 +82,7 @@
 	{:else}
 		<!-- Header -->
 		<div class="mb-12 text-center">
-			<h1
-				class="mb-4 bg-gradient-to-r from-primary-500 to-secondary-500 bg-clip-text text-4xl font-bold text-transparent sm:text-5xl"
-			>
-				Enterprise Solutions
-			</h1>
+			<h1 class="qa-title mx-auto mb-4 max-w-none">Enterprise solutions</h1>
 			<p class="mx-auto max-w-2xl text-lg text-surface-600-400">
 				Get a custom quote tailored to your organization's needs
 			</p>

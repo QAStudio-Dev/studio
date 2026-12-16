@@ -119,7 +119,7 @@ If you didn't expect this invitation, you can safely ignore this email.
     <title>Team Invitation</title>
 </head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px 20px; text-align: center; border-radius: 8px 8px 0 0;">
+    <div style="background: #F45E54; padding: 40px 20px; text-align: center; border-radius: 8px 8px 0 0;">
         <h1 style="color: white; margin: 0; font-size: 28px;">You're Invited!</h1>
     </div>
 
@@ -132,11 +132,11 @@ If you didn't expect this invitation, you can safely ignore this email.
 
         <div style="background: #f3f4f6; padding: 20px; border-radius: 8px; margin: 24px 0;">
             <p style="margin: 0 0 10px 0; font-weight: 600; color: #374151;">Your Role:</p>
-            <p style="margin: 0; font-size: 18px; color: #667eea; font-weight: bold;">${role}</p>
+            <p style="margin: 0; font-size: 18px; color: #B5322D; font-weight: bold;">${role}</p>
         </div>
 
         <div style="text-align: center; margin: 32px 0;">
-            <a href="${inviteUrl}" style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 14px 32px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 16px;">Accept Invitation</a>
+            <a href="${inviteUrl}" style="display: inline-block; background: #F45E54; color: #15191F; padding: 14px 32px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 16px;">Accept Invitation</a>
         </div>
 
         <p style="font-size: 14px; color: #6b7280; margin-top: 24px;">
@@ -150,7 +150,7 @@ If you didn't expect this invitation, you can safely ignore this email.
         </p>
 
         <p style="font-size: 14px; color: #6b7280; margin: 0;">
-            <a href="${inviteUrl}" style="color: #667eea; text-decoration: none;">${inviteUrl}</a>
+            <a href="${inviteUrl}" style="color: #B5322D; text-decoration: none;">${inviteUrl}</a>
         </p>
     </div>
 
@@ -279,7 +279,7 @@ Inquiry ID: ${inquiryId}
     <title>New Enterprise Inquiry</title>
 </head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px 20px; text-align: center; border-radius: 8px 8px 0 0;">
+    <div style="background: #F45E54; padding: 30px 20px; text-align: center; border-radius: 8px 8px 0 0;">
         <h1 style="color: white; margin: 0; font-size: 24px;">New Enterprise Inquiry!</h1>
     </div>
 
@@ -302,7 +302,7 @@ Inquiry ID: ${inquiryId}
                 <tr>
                     <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">Email:</td>
                     <td style="padding: 8px 0;">
-                        <a href="mailto:${email}" style="color: #667eea; text-decoration: none;">${email}</a>
+                        <a href="mailto:${email}" style="color: #B5322D; text-decoration: none;">${email}</a>
                     </td>
                 </tr>
                 <tr>
@@ -312,7 +312,7 @@ Inquiry ID: ${inquiryId}
                 <tr>
                     <td style="padding: 8px 0; font-weight: 600; color: #6b7280;">Estimated Seats:</td>
                     <td style="padding: 8px 0;">
-                        <strong style="color: #667eea; font-size: 18px;">${estimatedSeats ? estimatedSeats.toLocaleString() : '<em>Not specified</em>'}</strong>
+                        <strong style="color: #B5322D; font-size: 18px;">${estimatedSeats ? estimatedSeats.toLocaleString() : '<em>Not specified</em>'}</strong>
                     </td>
                 </tr>
             </table>
@@ -330,7 +330,7 @@ Inquiry ID: ${inquiryId}
 		}
 
         <div style="text-align: center; margin: 32px 0;">
-            <a href="${appUrl}/admin/teams" style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 14px 32px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 16px;">View in Admin Panel</a>
+            <a href="${appUrl}/admin/teams" style="display: inline-block; background: #F45E54; color: #15191F; padding: 14px 32px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 16px;">View in Admin Panel</a>
         </div>
 
         <div style="background: #f9fafb; padding: 15px; border-radius: 6px; margin-top: 24px;">
@@ -400,7 +400,7 @@ The QA Studio Team
     <title>Welcome to QA Studio</title>
 </head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 40px 20px; text-align: center; border-radius: 8px 8px 0 0;">
+    <div style="background: #F45E54; padding: 40px 20px; text-align: center; border-radius: 8px 8px 0 0;">
         <h1 style="color: white; margin: 0; font-size: 28px;">Welcome to QA Studio!</h1>
     </div>
 
@@ -421,13 +421,13 @@ The QA Studio Team
         </div>
 
         <div style="text-align: center; margin: 32px 0;">
-            <a href="${appUrl}/projects/new" style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 14px 32px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 16px;">Get Started</a>
+            <a href="${appUrl}/projects/new" style="display: inline-block; background: #F45E54; color: #15191F; padding: 14px 32px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 16px;">Get Started</a>
         </div>
 
         <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 24px 0;">
 
         <p style="font-size: 14px; color: #6b7280;">
-            Need help? Check out our <a href="${appUrl}/docs" style="color: #667eea; text-decoration: none;">documentation</a> or contact our support team.
+            Need help? Check out our <a href="${appUrl}/docs" style="color: #B5322D; text-decoration: none;">documentation</a> or contact our support team.
         </p>
 
         <p style="font-size: 14px; color: #6b7280; margin-top: 20px;">
@@ -491,7 +491,7 @@ If you didn't request a password reset, you can safely ignore this email. Your p
     <title>Reset Your Password</title>
 </head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
-    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px 20px; text-align: center; border-radius: 8px 8px 0 0;">
+    <div style="background: #F45E54; padding: 30px 20px; text-align: center; border-radius: 8px 8px 0 0;">
         <h1 style="color: white; margin: 0; font-size: 24px;">Reset Your Password</h1>
     </div>
 
@@ -503,7 +503,7 @@ If you didn't request a password reset, you can safely ignore this email. Your p
         </p>
 
         <div style="text-align: center; margin: 32px 0;">
-            <a href="${resetUrl}" style="display: inline-block; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 14px 32px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 16px;">Reset Password</a>
+            <a href="${resetUrl}" style="display: inline-block; background: #F45E54; color: #15191F; padding: 14px 32px; text-decoration: none; border-radius: 6px; font-weight: 600; font-size: 16px;">Reset Password</a>
         </div>
 
         <div style="background: #fef3c7; padding: 15px; border-radius: 6px; margin: 24px 0; border-left: 4px solid #f59e0b;">
@@ -519,7 +519,7 @@ If you didn't request a password reset, you can safely ignore this email. Your p
         </p>
 
         <p style="font-size: 14px; color: #6b7280; margin: 0;">
-            <strong>Link:</strong> <a href="${resetUrl}" style="color: #667eea; text-decoration: none; word-break: break-all;">${resetUrl}</a>
+            <strong>Link:</strong> <a href="${resetUrl}" style="color: #B5322D; text-decoration: none; word-break: break-all;">${resetUrl}</a>
         </p>
     </div>
 

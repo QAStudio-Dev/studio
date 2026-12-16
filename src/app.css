@@ -97,3 +97,326 @@
 	--tw-prose-td-borders: var(--tw-prose-invert-td-borders);
 	color: var(--color-surface-50);
 }
+
+/* QA Studio brand tokens (style guide) — keep Concord + data-mode switcher */
+@theme static {
+	--font-qa-display: 'Space Grotesk', system-ui, sans-serif;
+	--font-qa-body: 'Inter', system-ui, sans-serif;
+	--color-qa-canvas: #f8f9fb;
+	--color-qa-surface: #ffffff;
+	--color-qa-ink: #292e36;
+	--color-qa-copy: #48515e;
+	--color-qa-coral: #f45e54;
+	--color-qa-hover: #ff897c;
+	--color-qa-deep: #d9433e;
+	--color-qa-action: #15191f;
+	--color-qa-link: #b5322d;
+	--color-qa-line: #dde1e7;
+	--color-qa-edge: #767f8c;
+	--color-qa-success: #176447;
+	--color-qa-warning: #855000;
+	--color-qa-error: #a32133;
+}
+
+html {
+	color-scheme: light;
+}
+
+html[data-mode='dark'] {
+	color-scheme: dark;
+	--color-qa-canvas: #15191f;
+	--color-qa-surface: #22272f;
+	--color-qa-ink: #f8f9fb;
+	--color-qa-copy: #cdd4de;
+	--color-qa-hover: #ff897c;
+	--color-qa-link: #ff998e;
+	--color-qa-line: #39424f;
+	--color-qa-edge: #8995a5;
+	--color-qa-success: #70dbac;
+	--color-qa-warning: #ffd281;
+	--color-qa-error: #ff9daa;
+}
+
+/* Remap Concord scales to QA coral / graphite so existing primary-* presets match brand */
+[data-theme='concord'] {
+	--typo-base--font-family: var(--font-qa-body);
+	--typo-heading--font-family: var(--font-qa-display);
+	--typo-heading--letter-spacing: -0.025em;
+	--typo-anchor--color-light: #b5322d;
+	--typo-anchor--color-dark: #ff998e;
+	--typo-anchor--text-decoration-line: underline;
+	--typo-anchor--text-underline-offset: 0.2em;
+	--color-root-bg-light: #f8f9fb;
+	--color-root-bg-dark: #15191f;
+
+	--color-primary-50: #fff1ef;
+	--color-primary-100: #ffd9d5;
+	--color-primary-200: #ffb7af;
+	--color-primary-300: #ff968b;
+	--color-primary-400: #ff897c;
+	--color-primary-500: #f45e54;
+	--color-primary-600: #d9433e;
+	--color-primary-700: #b5322d;
+	--color-primary-800: #8f2824;
+	--color-primary-900: #6b1f1c;
+	--color-primary-950: #3f1210;
+	/* Action ink on coral — not white (3.19:1 fails WCAG for UI text) */
+	--color-primary-contrast-dark: #15191f;
+	--color-primary-contrast-light: #15191f;
+	--color-primary-contrast-50: #15191f;
+	--color-primary-contrast-100: #15191f;
+	--color-primary-contrast-200: #15191f;
+	--color-primary-contrast-300: #15191f;
+	--color-primary-contrast-400: #15191f;
+	--color-primary-contrast-500: #15191f;
+	--color-primary-contrast-600: #f8f9fb;
+	--color-primary-contrast-700: #f8f9fb;
+	--color-primary-contrast-800: #f8f9fb;
+	--color-primary-contrast-900: #f8f9fb;
+	--color-primary-contrast-950: #f8f9fb;
+
+	--color-secondary-50: #fff1ef;
+	--color-secondary-100: #ffd9d5;
+	--color-secondary-200: #ffb7af;
+	--color-secondary-300: #ff968b;
+	--color-secondary-400: #ff897c;
+	--color-secondary-500: #f45e54;
+	--color-secondary-600: #d9433e;
+	--color-secondary-700: #b5322d;
+	--color-secondary-800: #8f2824;
+	--color-secondary-900: #6b1f1c;
+	--color-secondary-950: #3f1210;
+	--color-secondary-contrast-dark: #15191f;
+	--color-secondary-contrast-light: #15191f;
+	--color-secondary-contrast-500: #15191f;
+
+	--color-success-500: #176447;
+	--color-success-400: #1f7a56;
+	--color-success-600: #124f37;
+	--color-success-contrast-500: #f8f9fb;
+	--color-warning-500: #855000;
+	--color-warning-400: #a36600;
+	--color-warning-600: #6b4000;
+	--color-warning-contrast-500: #f8f9fb;
+	--color-error-500: #a32133;
+	--color-error-400: #c23a4a;
+	--color-error-600: #821928;
+	--color-error-contrast-500: #f8f9fb;
+
+	--color-surface-50: #f8f9fb;
+	--color-surface-100: #eef1f5;
+	--color-surface-200: #dde1e7;
+	--color-surface-300: #c5ccd6;
+	--color-surface-400: #8995a5;
+	--color-surface-500: #767f8c;
+	--color-surface-600: #5c6572;
+	--color-surface-700: #48515e;
+	--color-surface-800: #39424f;
+	--color-surface-900: #22272f;
+	--color-surface-950: #15191f;
+}
+
+html[data-mode='dark'][data-theme='concord'] {
+	--color-success-500: #70dbac;
+	--color-success-400: #8fe4bd;
+	--color-success-600: #4fc890;
+	--color-success-contrast-500: #15191f;
+	--color-warning-500: #ffd281;
+	--color-warning-400: #ffe0a3;
+	--color-warning-600: #f0b85a;
+	--color-warning-contrast-500: #15191f;
+	--color-error-500: #ff9daa;
+	--color-error-400: #ffb6bf;
+	--color-error-600: #f07a8a;
+	--color-error-contrast-500: #15191f;
+}
+
+/* Hardcoded text-white on coral fills → action ink for contrast */
+.bg-primary-500.text-white,
+.bg-primary-400.text-white,
+.bg-primary-600.text-white,
+.bg-secondary-500.text-white {
+	color: #15191f;
+}
+
+/* Keep muted text-surface-500 at #767f8c; only the filled badge needs the darker pair */
+.preset-filled-surface-500 {
+	background-color: #5c6572;
+	color: #f8f9fb;
+}
+
+/* Dual-mark logo: dark facets on light UI, light facets on dark UI */
+.qa-logo-wrap {
+	display: inline-flex;
+	align-items: center;
+}
+
+.qa-logo-wrap .qa-logo--on-dark {
+	display: none;
+}
+
+html[data-mode='dark'] .qa-logo-wrap .qa-logo--on-light {
+	display: none;
+}
+
+html[data-mode='dark'] .qa-logo-wrap .qa-logo--on-dark {
+	display: block;
+}
+
+/* Legacy plate kept for any remaining call sites; prefer .qa-logo-wrap */
+.qa-logo-plate {
+	display: inline-flex;
+	padding: 6px;
+	border-radius: 8px;
+	background: #fff;
+}
+
+.qa-page {
+	background: var(--color-qa-canvas);
+	color: var(--color-qa-copy);
+	font: 400 1rem / 1.6 var(--font-qa-body);
+}
+
+.qa-wrap {
+	width: min(75rem, 100% - 2.5rem);
+	margin-inline: auto;
+}
+
+@media (min-width: 48rem) {
+	.qa-wrap {
+		width: min(75rem, 100% - 4rem);
+	}
+}
+
+.qa-section {
+	padding-block: clamp(3rem, 8vw, 6rem);
+}
+
+.qa-logo {
+	display: block;
+	width: clamp(4rem, 7vw, 5rem);
+	height: auto;
+}
+
+.qa-title,
+.qa-heading,
+.qa-subheading {
+	font-family: var(--font-qa-display);
+	color: var(--color-qa-ink);
+	text-wrap: balance;
+	overflow-wrap: anywhere;
+	font-weight: 700;
+}
+
+.qa-title {
+	max-width: 20ch;
+	font-size: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
+	line-height: 1.06;
+	letter-spacing: -0.03em;
+}
+
+.qa-heading {
+	font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+	line-height: 1.12;
+	letter-spacing: -0.025em;
+}
+
+.qa-subheading {
+	font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
+	line-height: 1.2;
+	letter-spacing: -0.015em;
+	font-weight: 600;
+}
+
+.qa-lead {
+	max-width: 58ch;
+	font-size: clamp(1.125rem, 1rem + 0.4vw, 1.25rem);
+	line-height: 1.55;
+}
+
+.qa-link {
+	color: var(--color-qa-link);
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+.qa-link:hover {
+	color: var(--color-qa-ink);
+}
+
+.btn:is(.qa-primary, .qa-secondary) {
+	min-height: 2.75rem;
+	padding: 0.75rem 1.25rem;
+	border: 1px solid transparent;
+	border-radius: 0.5rem;
+	font: 600 1rem / 1.25 var(--font-qa-body);
+	text-decoration: none;
+	white-space: normal;
+	transition:
+		background-color 150ms,
+		color 150ms;
+}
+
+.btn.qa-primary {
+	background: var(--color-qa-coral);
+	color: var(--color-qa-action);
+}
+
+.btn.qa-primary:hover:not(:disabled) {
+	background: var(--color-qa-hover);
+}
+
+.btn.qa-secondary {
+	background: var(--color-qa-surface);
+	border-color: var(--color-qa-ink);
+	color: var(--color-qa-ink);
+}
+
+.btn.qa-secondary:hover:not(:disabled) {
+	background: var(--color-qa-canvas);
+}
+
+.btn:is(.qa-primary, .qa-secondary):active:not(:disabled) {
+	background: var(--color-qa-ink);
+	color: var(--color-qa-surface);
+}
+
+.btn:is(.qa-primary, .qa-secondary):disabled {
+	background: var(--color-qa-line);
+	color: var(--color-qa-copy);
+	cursor: not-allowed;
+}
+
+.card.qa-panel {
+	padding: clamp(1rem, 3vw, 1.5rem);
+	border: 1px solid var(--color-qa-line);
+	border-radius: 0.75rem;
+	background: var(--color-qa-surface);
+	color: var(--color-qa-copy);
+}
+
+.input.qa-field {
+	width: 100%;
+	min-height: 2.75rem;
+	padding: 0.625rem 0.75rem;
+	background: var(--color-qa-surface);
+	color: var(--color-qa-ink);
+	font: 400 1rem / 1.4 var(--font-qa-body);
+	border: 1px solid var(--color-qa-edge);
+	border-radius: 0.5rem;
+}
+
+.input.qa-field[aria-invalid='true'] {
+	border-color: var(--color-qa-error);
+}
+
+:is(a, button, input, textarea, select, [tabindex]):focus-visible {
+	outline: 3px solid var(--color-qa-link);
+	outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.btn:is(.qa-primary, .qa-secondary) {
+		transition: none;
+	}
+}

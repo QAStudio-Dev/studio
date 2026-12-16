@@ -21,23 +21,16 @@
 </script>
 
 <!-- Hero Section -->
-<section
-	class="bg-gradient-to-br from-primary-500 via-primary-600 to-secondary-600 py-20 text-white"
->
-	<div class="container mx-auto px-4">
-		<div class="mx-auto max-w-3xl text-center">
-			<h1 class="mb-4 text-5xl font-bold">Everything You Need for Test Management</h1>
-			<p class="mb-8 text-xl text-white/90">
-				Comprehensive features for organizing, executing, and tracking your testing efforts
-			</p>
-			<a
-				href="/signup"
-				class="btn preset-filled bg-white text-primary-600 btn-lg hover:bg-white/90"
-			>
-				Get Started Free
-				<ArrowRight class="ml-2 h-5 w-5" />
-			</a>
-		</div>
+<section class="qa-page qa-section border-b border-qa-line">
+	<div class="qa-wrap max-w-3xl text-center">
+		<h1 class="qa-title mx-auto mb-4 max-w-none">Everything you need for test management</h1>
+		<p class="qa-lead mx-auto mb-8">
+			Organize, execute, and track testing efforts in one open-source platform.
+		</p>
+		<a href="/signup" class="qa-primary btn">
+			Get started free
+			<ArrowRight class="ml-2 h-5 w-5" />
+		</a>
 	</div>
 </section>
 
@@ -751,30 +744,18 @@
 </section>
 
 <!-- CTA Section -->
-<section
-	class="bg-gradient-to-br from-primary-500 via-primary-600 to-secondary-600 py-20 text-white"
->
-	<div class="container mx-auto px-4">
-		<div class="mx-auto max-w-3xl text-center">
-			<h2 class="mb-4 text-3xl font-bold lg:text-4xl">Ready to Try All These Features?</h2>
-			<p class="mb-8 text-lg text-white/90">
-				Get started for free. No credit card required. Quick setup with Docker.
-			</p>
-			<div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
-				<a
-					href="/signup"
-					class="btn w-full bg-white text-primary-600 btn-lg hover:bg-white/90 sm:w-auto"
-				>
-					Get Started Free
-					<ArrowRight class="ml-2 h-5 w-5" />
-				</a>
-				<a
-					href="/docs"
-					class="btn w-full border-2 border-white/80 bg-transparent text-white btn-lg hover:bg-white/10 sm:w-auto"
-				>
-					View Documentation
-				</a>
-			</div>
+<section class="qa-section border-t border-qa-line bg-qa-canvas">
+	<div class="qa-wrap max-w-3xl text-center">
+		<h2 class="qa-heading mb-4">Ready to try these features?</h2>
+		<p class="qa-lead mx-auto mb-8">
+			Get started for free. No credit card required. Quick setup with Docker.
+		</p>
+		<div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
+			<a href="/signup" class="qa-primary btn w-full sm:w-auto">
+				Get started free
+				<ArrowRight class="ml-2 h-5 w-5" />
+			</a>
+			<a href="/docs" class="qa-secondary btn w-full sm:w-auto">View documentation</a>
 		</div>
 	</div>
 </section>

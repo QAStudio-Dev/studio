@@ -138,7 +138,7 @@
 	<footer class="text-center">
 		<a
 			href="/blog"
-			class="inline-flex items-center gap-2 rounded-base bg-primary-500 px-6 py-3 font-bold text-white transition-all hover:bg-primary-600"
+			class="inline-flex items-center gap-2 rounded-base bg-primary-500 px-6 py-3 font-bold text-white transition-all hover:bg-primary-400"
 		>
 			<ArrowLeft class="h-4 w-4" />
 			View All Posts

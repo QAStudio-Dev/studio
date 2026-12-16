@@ -56,7 +56,7 @@ QA Studio
 	<style>
 		body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
 		.container { max-width: 600px; margin: 0 auto; padding: 20px; }
-		.header { background-color: #5B21B6; padding: 20px; text-align: center; border-radius: 8px 8px 0 0; }
+		.header { background-color: #F45E54; padding: 20px; text-align: center; border-radius: 8px 8px 0 0; }
 		.header h1 { color: white; margin: 0; }
 		.content { background-color: #f5f5f5; padding: 20px; border-radius: 0 0 8px 8px; }
 		.success { background-color: #10b981; color: white; padding: 15px; border-radius: 6px; margin: 20px 0; }

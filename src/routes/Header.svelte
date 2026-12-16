@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
+	import QaLogo from '$lib/components/QaLogo.svelte';
+
 	import { goto, invalidateAll } from '$app/navigation';
 	import { Popover, usePopover, Avatar } from '@skeletonlabs/skeleton-svelte';
 	import { X, Menu, LogOut, LayoutDashboard, Settings } from '@lucide/svelte';
@@ -140,7 +142,7 @@
 					class="flex items-center gap-2 transition-opacity hover:opacity-80"
 					aria-label={isAuthenticated ? 'QA Studio dashboard' : 'QA Studio home'}
 				>
-					<img src="/full.svg" alt="QA Studio" class="h-8" width="133" height="32" />
+					<QaLogo />
 				</a>
 
 				<!-- Project Selector (next to logo) -->
@@ -150,9 +152,11 @@
 							<!-- No projects - show New Project button -->
 							<a
 								href="/projects/new"
-								class="flex items-center gap-2 rounded-base border border-primary-500 bg-primary-500 px-3 py-1.5 transition-colors hover:bg-primary-600"
+								class="flex items-center gap-2 rounded-base border border-primary-500 bg-primary-500 px-3 py-1.5 transition-colors hover:bg-primary-400"
 							>
-								<span class="text-sm font-medium text-white">New Project</span>
+								<span class="text-sm font-medium text-[var(--color-qa-action)]"
+									>New Project</span
+								>
 							</a>
 						{:else}
 							<!-- Has projects - show selector -->
@@ -233,7 +237,7 @@
 								'/dashboard',
 								'exact'
 							)
-								? 'bg-primary-500 text-white'
+								? 'bg-primary-500 text-[var(--color-qa-action)]'
 								: 'hover:bg-surface-200-800'}"
 						>
 							Dashboard
@@ -250,7 +254,7 @@
 									`/projects/${selectedProjectId}`,
 									'exact'
 								)
-									? 'bg-primary-500 text-white'
+									? 'bg-primary-500 text-[var(--color-qa-action)]'
 									: 'hover:bg-surface-200-800'}"
 							>
 								Overview
@@ -261,7 +265,7 @@
 									`/projects/${selectedProjectId}/runs`,
 									'exact'
 								)
-									? 'bg-primary-500 text-white'
+									? 'bg-primary-500 text-[var(--color-qa-action)]'
 									: 'hover:bg-surface-200-800'}"
 							>
 								Runs
@@ -272,7 +276,7 @@
 									`/projects/${selectedProjectId}/cases`,
 									'exact'
 								)
-									? 'bg-primary-500 text-white'
+									? 'bg-primary-500 text-[var(--color-qa-action)]'
 									: 'hover:bg-surface-200-800'}"
 							>
 								Cases
@@ -282,7 +286,7 @@
 								class="rounded-base px-3 py-2 text-sm transition-colors {isActive(
 									'/reports'
 								)
-									? 'bg-primary-500 text-white'
+									? 'bg-primary-500 text-[var(--color-qa-action)]'
 									: 'hover:bg-surface-200-800'}"
 							>
 								Reports
@@ -297,7 +301,7 @@
 								class="rounded-base px-3 py-2 text-sm transition-colors {isActive(
 									'/reports'
 								)
-									? 'bg-primary-500 text-white'
+									? 'bg-primary-500 text-[var(--color-qa-action)]'
 									: 'hover:bg-surface-200-800'}"
 							>
 								Reports
@@ -311,7 +315,7 @@
 							class="rounded-base px-3 py-2 text-sm transition-colors {isActive(
 								'/authenticators'
 							)
-								? 'bg-primary-500 text-white'
+								? 'bg-primary-500 text-[var(--color-qa-action)]'
 								: 'hover:bg-surface-200-800'}"
 						>
 							Authenticators
@@ -321,7 +325,7 @@
 							class="rounded-base px-3 py-2 text-sm transition-colors {isActive(
 								'/sms'
 							)
-								? 'bg-primary-500 text-white'
+								? 'bg-primary-500 text-[var(--color-qa-action)]'
 								: 'hover:bg-surface-200-800'}"
 						>
 							SMS
@@ -372,7 +376,9 @@
 								{#if user.imageUrl}
 									<Avatar.Image src={user.imageUrl} alt={user.email} />
 								{:else}
-									<Avatar.Fallback class="bg-primary-500 text-white">
+									<Avatar.Fallback
+										class="bg-primary-500 text-[var(--color-qa-action)]"
+									>
 										{user.firstName?.[0] || user.email[0].toUpperCase()}
 									</Avatar.Fallback>
 								{/if}
@@ -452,9 +458,11 @@
 								<a
 									href="/projects/new"
 									onclick={closeMobileMenu}
-									class="flex items-center gap-2 rounded-base border border-primary-500 bg-primary-500 px-3 py-2 transition-colors hover:bg-primary-600"
+									class="flex items-center gap-2 rounded-base border border-primary-500 bg-primary-500 px-3 py-2 transition-colors hover:bg-primary-400"
 								>
-									<span class="text-sm font-medium text-white">New Project</span>
+									<span class="text-sm font-medium text-[var(--color-qa-action)]"
+										>New Project</span
+									>
 								</a>
 							{:else}
 								<!-- Project Selector -->
@@ -500,7 +508,7 @@
 								'/dashboard',
 								'exact'
 							)
-								? 'bg-primary-500 text-white'
+								? 'bg-primary-500 text-[var(--color-qa-action)]'
 								: 'hover:bg-surface-200-800'}"
 						>
 							Dashboard
@@ -515,7 +523,7 @@
 									`/projects/${selectedProjectId}`,
 									'exact'
 								)
-									? 'bg-primary-500 text-white'
+									? 'bg-primary-500 text-[var(--color-qa-action)]'
 									: 'hover:bg-surface-200-800'}"
 							>
 								Overview
@@ -527,7 +535,7 @@
 									`/projects/${selectedProjectId}/runs`,
 									'exact'
 								)
-									? 'bg-primary-500 text-white'
+									? 'bg-primary-500 text-[var(--color-qa-action)]'
 									: 'hover:bg-surface-200-800'}"
 							>
 								Runs
@@ -539,7 +547,7 @@
 									`/projects/${selectedProjectId}/cases`,
 									'exact'
 								)
-									? 'bg-primary-500 text-white'
+									? 'bg-primary-500 text-[var(--color-qa-action)]'
 									: 'hover:bg-surface-200-800'}"
 							>
 								Cases
@@ -550,7 +558,7 @@
 								class="rounded-base px-4 py-2 transition-colors {isActive(
 									'/reports'
 								)
-									? 'bg-primary-500 text-white'
+									? 'bg-primary-500 text-[var(--color-qa-action)]'
 									: 'hover:bg-surface-200-800'}"
 							>
 								Reports
@@ -565,7 +573,7 @@
 								class="rounded-base px-4 py-2 transition-colors {isActive(
 									'/reports'
 								)
-									? 'bg-primary-500 text-white'
+									? 'bg-primary-500 text-[var(--color-qa-action)]'
 									: 'hover:bg-surface-200-800'}"
 							>
 								Reports
@@ -580,7 +588,7 @@
 							class="rounded-base px-4 py-2 transition-colors {isActive(
 								'/authenticators'
 							)
-								? 'bg-primary-500 text-white'
+								? 'bg-primary-500 text-[var(--color-qa-action)]'
 								: 'hover:bg-surface-200-800'}"
 						>
 							Authenticators
@@ -591,7 +599,7 @@
 							href="/sms"
 							onclick={closeMobileMenu}
 							class="rounded-base px-4 py-2 transition-colors {isActive('/sms')
-								? 'bg-primary-500 text-white'
+								? 'bg-primary-500 text-[var(--color-qa-action)]'
 								: 'hover:bg-surface-200-800'}"
 						>
 							SMS
@@ -604,7 +612,7 @@
 							href="/settings"
 							onclick={closeMobileMenu}
 							class="rounded-base px-4 py-2 transition-colors {isActive('/settings')
-								? 'bg-primary-500 text-white'
+								? 'bg-primary-500 text-[var(--color-qa-action)]'
 								: 'hover:bg-surface-200-800'}"
 						>
 							Settings
@@ -613,7 +621,7 @@
 							href="/docs"
 							onclick={closeMobileMenu}
 							class="rounded-base px-4 py-2 transition-colors {isActive('/docs')
-								? 'bg-primary-500 text-white'
+								? 'bg-primary-500 text-[var(--color-qa-action)]'
 								: 'hover:bg-surface-200-800'}"
 						>
 							API Docs
@@ -624,7 +632,7 @@
 								href={link.href}
 								onclick={closeMobileMenu}
 								class="rounded-base px-4 py-2 transition-colors {isActive(link.href)
-									? 'bg-primary-500 text-white'
+									? 'bg-primary-500 text-[var(--color-qa-action)]'
 									: 'hover:bg-surface-200-800'}"
 							>
 								{link.label}
