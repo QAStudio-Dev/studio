@@ -298,6 +298,12 @@ html[data-mode='dark'] .qa-logo-wrap .qa-logo--on-dark {
 	height: auto;
 }
 
+.qa-wordmark {
+	display: block;
+	width: clamp(10rem, 32vw, 15rem);
+	height: auto;
+}
+
 .qa-title,
 .qa-heading,
 .qa-subheading {

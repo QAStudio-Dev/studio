@@ -1,25 +1,31 @@
 <script lang="ts">
 	interface Props {
 		class?: string;
+		/** Compact faceted mark (header) or full “QA STUDIO” wordmark (auth/footer). */
+		variant?: 'mark' | 'wordmark';
 		width?: number;
 		height?: number;
 	}
 
-	let { class: className = '', width = 80, height = 49 }: Props = $props();
+	let {
+		class: className = '',
+		variant = 'mark',
+		width = variant === 'wordmark' ? 240 : 80,
+		height = variant === 'wordmark' ? 40 : 49
+	}: Props = $props();
+
+	const isWordmark = $derived(variant === 'wordmark');
+	const onLightSrc = $derived(isWordmark ? '/qa-wordmark-on-light.png' : '/qa-logo-clean.svg');
+	const onDarkSrc = $derived(isWordmark ? '/qa-wordmark-on-dark.png' : '/qa-logo-on-dark.svg');
+	const imgClass = $derived(isWordmark ? 'qa-wordmark' : 'qa-logo');
 </script>
 
 <span class="qa-logo-wrap {className}">
+	<img src={onLightSrc} alt="QA Studio" class="{imgClass} qa-logo--on-light" {width} {height} />
 	<img
-		src="/qa-logo-clean.svg"
-		alt="QA Studio"
-		class="qa-logo qa-logo--on-light"
-		{width}
-		{height}
-	/>
-	<img
-		src="/qa-logo-on-dark.svg"
+		src={onDarkSrc}
 		alt=""
-		class="qa-logo qa-logo--on-dark"
+		class="{imgClass} qa-logo--on-dark"
 		{width}
 		{height}
 		aria-hidden="true"

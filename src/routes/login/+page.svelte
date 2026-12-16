@@ -129,7 +129,7 @@
 			<!-- Logo and branding -->
 			<div class="mb-8 text-center">
 				<div class="mb-4 flex justify-center">
-					<QaLogo />
+					<QaLogo variant="wordmark" />
 				</div>
 				<h1 class="qa-heading tracking-tight">Welcome Back</h1>
 				<p class="mt-2 text-sm text-surface-600 dark:text-surface-400">

@@ -42,7 +42,7 @@
 			<!-- Brand Section -->
 			<div class="lg:col-span-1">
 				<a href="/" class="mb-4 inline-flex items-center gap-2" aria-label="QA Studio home">
-					<QaLogo />
+					<QaLogo variant="wordmark" width={200} height={34} />
 				</a>
 				<p class="mb-4 text-sm text-surface-600-400">
 					Modern test management built by QA engineers, for QA engineers.
