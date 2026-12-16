@@ -193,12 +193,15 @@ html[data-mode='dark'] {
 	--color-success-500: #176447;
 	--color-success-400: #1f7a56;
 	--color-success-600: #124f37;
+	--color-success-contrast-500: #f8f9fb;
 	--color-warning-500: #855000;
 	--color-warning-400: #a36600;
 	--color-warning-600: #6b4000;
+	--color-warning-contrast-500: #f8f9fb;
 	--color-error-500: #a32133;
 	--color-error-400: #c23a4a;
 	--color-error-600: #821928;
+	--color-error-contrast-500: #f8f9fb;
 
 	--color-surface-50: #f8f9fb;
 	--color-surface-100: #eef1f5;
@@ -217,12 +220,15 @@ html[data-mode='dark'][data-theme='concord'] {
 	--color-success-500: #70dbac;
 	--color-success-400: #8fe4bd;
 	--color-success-600: #4fc890;
+	--color-success-contrast-500: #15191f;
 	--color-warning-500: #ffd281;
 	--color-warning-400: #ffe0a3;
 	--color-warning-600: #f0b85a;
+	--color-warning-contrast-500: #15191f;
 	--color-error-500: #ff9daa;
 	--color-error-400: #ffb6bf;
 	--color-error-600: #f07a8a;
+	--color-error-contrast-500: #15191f;
 }
 
 /* Hardcoded text-white on coral fills → action ink for contrast */
