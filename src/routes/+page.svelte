@@ -3,7 +3,6 @@
 	import { Calendar, ArrowRight } from '@lucide/svelte';
 	import { JsonLd } from 'svelte-meta-tags';
 	import { SITE_URL } from '$lib/site';
-	import QaLogo from '$lib/components/QaLogo.svelte';
 
 	let { data } = $props();
 	let { posts } = $derived(data);
@@ -142,19 +141,10 @@
 			class="grid items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14 xl:gap-16"
 		>
 			<div class="min-w-0">
-				<p
-					class="home-hero__brand flex items-center gap-3 {mounted
-						? 'animate-fade-in-up'
-						: 'opacity-0'}"
-				>
-					<QaLogo class="home-hero__mark" width={112} height={68} />
-					<span class="home-hero__wordmark">QA Studio</span>
-				</p>
-
 				<h1
 					id="home-hero-title"
 					class="qa-title mb-5 max-w-[14ch] {mounted
-						? 'animate-fade-in-up animation-delay-100'
+						? 'animate-fade-in-up'
 						: 'opacity-0'}"
 				>
 					Test management without the BS
@@ -162,7 +152,7 @@
 
 				<p
 					class="qa-lead mb-8 max-w-[36ch] {mounted
-						? 'animate-fade-in-up animation-delay-150'
+						? 'animate-fade-in-up animation-delay-100'
 						: 'opacity-0'}"
 				>
 					Organize cases, track automated runs, and investigate failures in one
@@ -171,7 +161,7 @@
 
 				<div
 					class="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap {mounted
-						? 'animate-fade-in-up animation-delay-200'
+						? 'animate-fade-in-up animation-delay-150'
 						: 'opacity-0'}"
 				>
 					<a href="/projects/new" class="qa-primary btn">Start building now</a>
@@ -180,7 +170,7 @@
 
 				<p
 					class="text-sm text-qa-copy {mounted
-						? 'animate-fade-in animation-delay-300'
+						? 'animate-fade-in animation-delay-200'
 						: 'opacity-0'}"
 				>
 					<a href="/blog/introducing-qa-studio-review" class="qa-link"
@@ -752,34 +742,6 @@
 			);
 		background-size: 48px 48px;
 		mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55), transparent 78%);
-	}
-
-	.home-hero__brand {
-		margin-block: 0 2.5rem;
-	}
-
-	@media (min-width: 40rem) {
-		.home-hero__brand {
-			margin-bottom: 3rem;
-		}
-	}
-
-	.home-hero__wordmark {
-		font-family: var(--font-qa-display);
-		font-size: clamp(1.75rem, 1.2rem + 1.5vw, 2.25rem);
-		font-weight: 700;
-		letter-spacing: -0.03em;
-		line-height: 1;
-		color: var(--color-qa-ink);
-	}
-
-	:global(.home-hero__mark.qa-logo-wrap) {
-		flex-shrink: 0;
-	}
-
-	:global(.home-hero__mark .qa-logo) {
-		width: clamp(5.5rem, 8vw, 7rem);
-		height: auto;
 	}
 
 	.home-preview {
