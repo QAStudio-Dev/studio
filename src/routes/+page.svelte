@@ -127,7 +127,7 @@
 <!-- Hero Section -->
 <div class="qa-page relative min-h-[min(90vh,52rem)] overflow-hidden 2xl:min-h-[min(72vh,44rem)]">
 	<div
-		class="relative z-10 qa-wrap pt-16 pb-28 sm:pt-20 sm:pb-32 lg:pt-24 lg:pb-36 2xl:pt-20 2xl:pb-32"
+		class="qa-wrap relative z-10 pt-16 pb-28 sm:pt-20 sm:pb-32 lg:pt-24 lg:pb-36 2xl:pt-20 2xl:pb-32"
 	>
 		<div class="mx-auto max-w-4xl text-center 2xl:max-w-3xl">
 			<!-- Launch announcement badge -->
@@ -179,8 +179,8 @@
 					? 'animate-fade-in-up animation-delay-200'
 					: 'opacity-0'}"
 			>
-				<a href="/projects/new" class="btn qa-primary">Start building now</a>
-				<a href="/docs" class="btn qa-secondary">Explore API</a>
+				<a href="/projects/new" class="qa-primary btn">Start building now</a>
+				<a href="/docs" class="qa-secondary btn">Explore API</a>
 			</div>
 
 			<!-- Feature Pills — opaque enough to stay readable if they near the wave -->
@@ -551,7 +551,7 @@
 
 		<div class="grid gap-6 md:grid-cols-3">
 			{#each [{ title: 'Free Tier', desc: 'Start with one project, unlimited test cases, and 10 AI analyses per month. Perfect for trying us out. Attachments retained for 7 days.' }, { title: 'Self-Hosted', desc: 'Deploy on your infrastructure. Unlimited everything including AI features. Your data, your rules.' }, { title: 'Pro Plan ($10/mo)', desc: 'Unlimited projects, team collaboration, unlimited AI trace analysis, priority support, and 30-day attachment retention.' }] as reason}
-				<article class="card qa-panel text-left">
+				<article class="qa-panel card text-left">
 					<h3 class="qa-subheading">{reason.title}</h3>
 					<p class="mt-3">{reason.desc}</p>
 				</article>
@@ -568,8 +568,8 @@
 			Join QA teams who stopped wasting time on complex tools and started shipping.
 		</p>
 		<div class="flex flex-col justify-center gap-4 sm:flex-row">
-			<a href="/projects/new" class="btn qa-primary">Start your first project</a>
-			<a href="/docs" class="btn qa-secondary">Read the docs</a>
+			<a href="/projects/new" class="qa-primary btn">Start your first project</a>
+			<a href="/docs" class="qa-secondary btn">Read the docs</a>
 		</div>
 	</div>
 </div>

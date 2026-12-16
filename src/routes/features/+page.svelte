@@ -27,7 +27,7 @@
 		<p class="qa-lead mx-auto mb-8">
 			Organize, execute, and track testing efforts in one open-source platform.
 		</p>
-		<a href="/signup" class="btn qa-primary">
+		<a href="/signup" class="qa-primary btn">
 			Get started free
 			<ArrowRight class="ml-2 h-5 w-5" />
 		</a>
@@ -751,11 +751,11 @@
 			Get started for free. No credit card required. Quick setup with Docker.
 		</p>
 		<div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
-			<a href="/signup" class="btn qa-primary w-full sm:w-auto">
+			<a href="/signup" class="qa-primary btn w-full sm:w-auto">
 				Get started free
 				<ArrowRight class="ml-2 h-5 w-5" />
 			</a>
-			<a href="/docs" class="btn qa-secondary w-full sm:w-auto">View documentation</a>
+			<a href="/docs" class="qa-secondary btn w-full sm:w-auto">View documentation</a>
 		</div>
 	</div>
 </section>
