@@ -4,6 +4,7 @@
 	import PasswordRequirements, {
 		validatePassword
 	} from '$lib/components/PasswordRequirements.svelte';
+	import QaLogo from '$lib/components/QaLogo.svelte';
 
 	let { data } = $props();
 
@@ -85,15 +86,7 @@
 		<div class="card rounded-container p-8">
 			<div class="mb-8 text-center">
 				<div class="mb-4 flex justify-center">
-					<span class="qa-logo-plate">
-						<img
-							src="/qa-logo-clean.svg"
-							alt="QA Studio"
-							class="qa-logo"
-							width="80"
-							height="49"
-						/>
-					</span>
+					<QaLogo />
 				</div>
 				<h1 class="qa-heading">Create account</h1>
 				<p class="mt-2 text-qa-copy">Get started with QA Studio</p>

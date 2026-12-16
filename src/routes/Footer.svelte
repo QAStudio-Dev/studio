@@ -1,4 +1,6 @@
 <script lang="ts">
+	import QaLogo from '$lib/components/QaLogo.svelte';
+
 	const currentYear = new Date().getFullYear();
 
 	type FooterLink = { label: string; href: string; external?: boolean };
@@ -40,15 +42,7 @@
 			<!-- Brand Section -->
 			<div class="lg:col-span-1">
 				<a href="/" class="mb-4 inline-flex items-center gap-2" aria-label="QA Studio home">
-					<span class="qa-logo-plate">
-						<img
-							src="/qa-logo-clean.svg"
-							alt="QA Studio"
-							class="qa-logo"
-							width="80"
-							height="49"
-						/>
-					</span>
+					<QaLogo />
 				</a>
 				<p class="mb-4 text-sm text-surface-600-400">
 					Modern test management built by QA engineers, for QA engineers.

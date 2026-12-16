@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
+	import QaLogo from '$lib/components/QaLogo.svelte';
+
 	import { goto, invalidateAll } from '$app/navigation';
 	import { Popover, usePopover, Avatar } from '@skeletonlabs/skeleton-svelte';
 	import { X, Menu, LogOut, LayoutDashboard, Settings } from '@lucide/svelte';
@@ -140,15 +142,7 @@
 					class="flex items-center gap-2 transition-opacity hover:opacity-80"
 					aria-label={isAuthenticated ? 'QA Studio dashboard' : 'QA Studio home'}
 				>
-					<span class="qa-logo-plate">
-						<img
-							src="/qa-logo-clean.svg"
-							alt="QA Studio"
-							class="qa-logo"
-							width="80"
-							height="49"
-						/>
-					</span>
+					<QaLogo />
 				</a>
 
 				<!-- Project Selector (next to logo) -->

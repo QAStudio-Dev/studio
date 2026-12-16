@@ -239,6 +239,25 @@ html[data-mode='dark'][data-theme='concord'] {
 	color: #15191f;
 }
 
+/* Dual-mark logo: dark facets on light UI, light facets on dark UI */
+.qa-logo-wrap {
+	display: inline-flex;
+	align-items: center;
+}
+
+.qa-logo-wrap .qa-logo--on-dark {
+	display: none;
+}
+
+html[data-mode='dark'] .qa-logo-wrap .qa-logo--on-light {
+	display: none;
+}
+
+html[data-mode='dark'] .qa-logo-wrap .qa-logo--on-dark {
+	display: block;
+}
+
+/* Legacy plate kept for any remaining call sites; prefer .qa-logo-wrap */
 .qa-logo-plate {
 	display: inline-flex;
 	padding: 6px;
