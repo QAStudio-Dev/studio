@@ -157,7 +157,7 @@
 			<!-- Launch announcement badge -->
 			<a
 				href="/blog/introducing-qa-studio-review"
-				class="mb-8 inline-flex max-w-full items-center gap-2 rounded-full border border-white/40 bg-black/25 px-4 py-2 backdrop-blur-sm transition-all hover:bg-black/35 {mounted
+				class="mb-8 inline-flex min-h-11 max-w-full items-center gap-2 rounded-full border border-white/40 bg-black/25 px-4 py-2 backdrop-blur-sm transition-all hover:bg-black/35 {mounted
 					? 'animate-fade-in-down'
 					: 'opacity-0'}"
 			>
