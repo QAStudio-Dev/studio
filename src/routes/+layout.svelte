@@ -5,6 +5,8 @@
 	import Footer from './Footer.svelte';
 	import AppToaster from '$lib/components/AppToaster.svelte';
 	import '../app.css';
+	import '$lib/fonts/qa-facet.css';
+	import '$lib/fonts/qa-facet-scale.css';
 	import { clearSelectedProject } from '$lib/stores/projectStore';
 	import { browser } from '$app/environment';
 	import { navigating } from '$app/stores';

@@ -1,0 +1,49 @@
+@font-face {
+	font-family: 'QA Facet';
+	src: url('./QAFacet.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'QA Facet Solid';
+	src: url('./QAFacetSolid.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+@font-palette-values --qa-day {
+	font-family: 'QA Facet';
+	base-palette: 0;
+}
+@font-palette-values --qa-night {
+	font-family: 'QA Facet';
+	base-palette: 1;
+}
+.qa-display,
+.qa-solid {
+	font-family: 'QA Facet Solid', system-ui, sans-serif;
+	font-weight: 400;
+	font-synthesis: none;
+	font-style: normal;
+	font-size: clamp(2rem, 5vw, 5rem);
+	line-height: 1.18;
+	letter-spacing: 0.012em;
+	font-kerning: normal;
+	text-wrap: balance;
+	overflow-wrap: anywhere;
+}
+@supports (font-palette: --qa-day) {
+	.qa-display {
+		font-family: 'QA Facet', 'QA Facet Solid', system-ui, sans-serif;
+		font-palette: --qa-day;
+	}
+	html[data-mode='dark'] .qa-display {
+		font-palette: --qa-night;
+	}
+}
+@media (forced-colors: active) {
+	.qa-display {
+		font-family: 'QA Facet Solid', system-ui, sans-serif;
+	}
+}

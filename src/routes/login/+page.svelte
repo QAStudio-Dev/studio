@@ -131,7 +131,7 @@
 				<div class="mb-4 flex justify-center">
 					<QaLogo variant="wordmark" />
 				</div>
-				<h1 class="qa-heading tracking-tight">Welcome Back</h1>
+				<h1 class="qa-solid tracking-tight">Welcome Back</h1>
 				<p class="mt-2 text-sm text-surface-600 dark:text-surface-400">
 					Sign in to continue to QA Studio
 				</p>

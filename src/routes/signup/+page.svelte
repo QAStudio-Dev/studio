@@ -88,7 +88,7 @@
 				<div class="mb-4 flex justify-center">
 					<QaLogo variant="wordmark" />
 				</div>
-				<h1 class="qa-heading">Create account</h1>
+				<h1 class="qa-solid">Create account</h1>
 				<p class="mt-2 text-qa-copy">Get started with QA Studio</p>
 			</div>
 
