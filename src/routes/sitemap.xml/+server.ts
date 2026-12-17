@@ -35,6 +35,7 @@ const staticPages: Array<{ path: string; changefreq: string; priority: string }>
 	{ path: '/docs', changefreq: 'weekly', priority: '0.8' },
 	{ path: '/blog', changefreq: 'daily', priority: '0.8' },
 	{ path: '/about', changefreq: 'monthly', priority: '0.6' },
+	{ path: '/brand/qa-facet', changefreq: 'monthly', priority: '0.5' },
 	{ path: '/contact', changefreq: 'monthly', priority: '0.6' },
 	{ path: '/contact-sales', changefreq: 'monthly', priority: '0.6' },
 	{ path: '/signup', changefreq: 'monthly', priority: '0.5' },

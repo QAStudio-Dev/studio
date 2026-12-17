@@ -28,6 +28,7 @@
 			title: 'Company',
 			links: [
 				{ label: 'About', href: '/about' },
+				{ label: 'QA Facet', href: '/brand/qa-facet' },
 				{ label: 'Contact', href: '/contact' },
 				{ label: 'Privacy Policy', href: '/privacy' },
 				{ label: 'Terms of Service', href: '/terms' }
@@ -104,7 +105,7 @@
 							<li>
 								<a
 									href={link.href}
-									class="text-surface-600-400 transition-colors hover:text-primary-500"
+									class="inline-flex min-h-11 items-center text-surface-600-400 transition-colors hover:text-primary-500"
 									{...link.external
 										? { target: '_blank', rel: 'noopener noreferrer' }
 										: {}}
