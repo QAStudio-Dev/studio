@@ -30,6 +30,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      issues: read
     # Floating major tag: always tracks the latest v0.x release.
     uses: qastudio-dev/review/.github/workflows/review.yml@v0
     with:
@@ -46,7 +47,6 @@ jobs:
       enable_learnings_pr: true
     secrets:
       review_api_key: ${{ secrets.GROK_BUILD_API_KEY }}
-      # Optional: squash-merge learnings PRs only (github.token still creates the
-      # branch/PR). PAT must be a different identity; classic `repo` or fine-grained
-      # Contents + Pull requests write. Leave unset for a human merge.
-      # learnings_merge_token: ${{ secrets.LEARNINGS_MERGE_TOKEN }}
+      # Create learnings PRs as github-actions[bot], squash-merge with a different identity.
+      # PIN_REFRESH_TOKEN needs Contents + Pull requests write.
+      learnings_merge_token: ${{ secrets.PIN_REFRESH_TOKEN }}
