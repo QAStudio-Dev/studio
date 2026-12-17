@@ -23,9 +23,7 @@
 <!-- Hero Section -->
 <section class="qa-page qa-section border-b border-qa-line">
 	<div class="qa-wrap max-w-3xl text-center">
-		<h1 class="qa-title qa-display mx-auto mb-4 max-w-none">
-			Everything you need for test management
-		</h1>
+		<h1 class="qa-title mx-auto mb-4 max-w-none">Everything you need for test management</h1>
 		<p class="qa-lead mx-auto mb-8">
 			Organize, execute, and track testing efforts in one open-source platform.
 		</p>
@@ -748,7 +746,7 @@
 <!-- CTA Section -->
 <section class="qa-section border-t border-qa-line bg-qa-canvas">
 	<div class="qa-wrap max-w-3xl text-center">
-		<h2 class="qa-solid mb-4">Ready to try these features?</h2>
+		<h2 class="qa-heading mb-4">Ready to try these features?</h2>
 		<p class="qa-lead mx-auto mb-8">
 			Get started for free. No credit card required. Quick setup with Docker.
 		</p>

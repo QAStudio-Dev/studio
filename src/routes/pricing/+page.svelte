@@ -63,7 +63,7 @@
 <!-- Hero Section -->
 <section class="qa-page qa-section border-b border-qa-line">
 	<div class="qa-wrap max-w-3xl text-center">
-		<h1 class="qa-title qa-display mx-auto mb-4 max-w-none">Simple, transparent pricing</h1>
+		<h1 class="qa-title mx-auto mb-4 max-w-none">Simple, transparent pricing</h1>
 		<p class="qa-lead mx-auto">
 			Choose between our hosted platform or self-host the open source version.
 		</p>
@@ -634,7 +634,7 @@
 <!-- CTA Section -->
 <section class="qa-section border-t border-qa-line bg-qa-canvas">
 	<div class="qa-wrap max-w-3xl text-center">
-		<h2 class="qa-solid mb-4">Ready to get started?</h2>
+		<h2 class="qa-heading mb-4">Ready to get started?</h2>
 		<p class="qa-lead mx-auto mb-8">Install QA Studio in minutes. No credit card required.</p>
 		<div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
 			<a href="/signup" class="qa-primary btn w-full sm:w-auto">

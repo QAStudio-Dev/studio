@@ -1,15 +1,17 @@
-/* Size bridges for QA Facet — load after qa-facet.css so brand scale wins */
-.qa-title.qa-display {
+/* Keep kit .qa-display / .qa-solid usable without their large default clamp */
+.qa-title.qa-display,
+.qa-title.qa-solid {
 	color: var(--color-qa-ink);
 	max-width: 20ch;
 	font-size: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
 	line-height: 1.06;
-	letter-spacing: -0.03em;
+	letter-spacing: 0.012em;
 }
 
-.qa-solid {
+.qa-heading.qa-solid,
+.qa-solid:not(.qa-title) {
 	color: var(--color-qa-ink);
 	font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
 	line-height: 1.12;
-	letter-spacing: -0.025em;
+	letter-spacing: 0.012em;
 }

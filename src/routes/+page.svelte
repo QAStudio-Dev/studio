@@ -143,7 +143,7 @@
 			<div class="min-w-0">
 				<h1
 					id="home-hero-title"
-					class="qa-title qa-display mb-5 max-w-[14ch] {mounted
+					class="qa-title mb-5 max-w-[14ch] {mounted
 						? 'animate-fade-in-up'
 						: 'opacity-0'}"
 				>
@@ -236,7 +236,7 @@
 >
 	<div class="qa-wrap qa-section">
 		<div class="mb-10 max-w-2xl lg:mb-12">
-			<h2 id="home-outcomes-title" class="qa-solid mb-3">From cases to clear results</h2>
+			<h2 id="home-outcomes-title" class="qa-heading mb-3">From cases to clear results</h2>
 			<p class="qa-lead">
 				One place to plan what to test, watch automated runs land, and open the failures
 				that need a human.
@@ -575,7 +575,7 @@
 <!-- Social Proof / Why Choose -->
 <div class="qa-section border-t border-qa-line bg-qa-canvas">
 	<div class="qa-wrap text-center">
-		<h2 class="qa-solid mb-6">Flexible for every team</h2>
+		<h2 class="qa-heading mb-6">Flexible for every team</h2>
 		<p class="qa-lead mx-auto mb-12">
 			Start free, self-host for full control, or upgrade for enterprise features.
 		</p>
@@ -594,7 +594,7 @@
 <!-- Final CTA -->
 <div class="qa-section border-t border-qa-line">
 	<div class="qa-wrap max-w-4xl text-center">
-		<h2 class="qa-solid mb-4">Ready to ship quality software?</h2>
+		<h2 class="qa-heading mb-4">Ready to ship quality software?</h2>
 		<p class="qa-lead mx-auto mb-8">
 			Join QA teams who stopped wasting time on complex tools and started shipping.
 		</p>
@@ -879,7 +879,8 @@
 		margin: 0 0 0.75rem;
 		font-family: var(--font-qa-display);
 		font-size: 0.875rem;
-		font-weight: 700;
+		font-weight: 400;
+		font-synthesis: none;
 		letter-spacing: 0.08em;
 		color: var(--color-qa-coral);
 	}
