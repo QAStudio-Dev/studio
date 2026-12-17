@@ -1,17 +1,10 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
 	import { Calendar, ArrowRight } from '@lucide/svelte';
 	import { JsonLd } from 'svelte-meta-tags';
 	import { SITE_URL } from '$lib/site';
 
 	let { data } = $props();
 	let { posts } = $derived(data);
-
-	let mounted = $state(false);
-
-	onMount(() => {
-		mounted = true;
-	});
 
 	const previewRows = [
 		{ name: 'Checkout · guest cart recovers after refresh', status: 'passed', detail: '42s' },
@@ -141,38 +134,23 @@
 			class="grid items-center gap-12 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] lg:gap-14 xl:gap-16"
 		>
 			<div class="min-w-0">
-				<h1
-					id="home-hero-title"
-					class="qa-title mb-5 max-w-[14ch] {mounted
-						? 'animate-fade-in-up'
-						: 'opacity-0'}"
-				>
+				<h1 id="home-hero-title" class="qa-title animate-fade-in-up mb-5 max-w-[14ch]">
 					Test management without the BS
 				</h1>
 
-				<p
-					class="qa-lead mb-8 max-w-[36ch] {mounted
-						? 'animate-fade-in-up animation-delay-100'
-						: 'opacity-0'}"
-				>
+				<p class="qa-lead animate-fade-in-up animation-delay-100 mb-8 max-w-[36ch]">
 					Organize cases, track automated runs, and investigate failures in one
 					open-source platform — no vendor lock-in.
 				</p>
 
 				<div
-					class="mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap {mounted
-						? 'animate-fade-in-up animation-delay-150'
-						: 'opacity-0'}"
+					class="animate-fade-in-up animation-delay-150 mb-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap"
 				>
 					<a href="/projects/new" class="qa-primary btn">Start building now</a>
 					<a href="/docs" class="qa-secondary btn">Explore API</a>
 				</div>
 
-				<p
-					class="text-sm text-qa-copy {mounted
-						? 'animate-fade-in animation-delay-200'
-						: 'opacity-0'}"
-				>
+				<p class="animate-fade-in animation-delay-200 text-sm text-qa-copy">
 					<a href="/blog/introducing-qa-studio-review" class="qa-link"
 						>New: QA Studio Review</a
 					>
@@ -181,9 +159,7 @@
 			</div>
 
 			<div
-				class="home-preview relative {mounted
-					? 'animate-fade-in-up animation-delay-200'
-					: 'opacity-0'}"
+				class="home-preview animate-fade-in-up animation-delay-200 relative"
 				aria-hidden="true"
 			>
 				<div class="home-preview__glow"></div>
@@ -211,9 +187,8 @@
 					<ul class="home-preview__list">
 						{#each previewRows as row, i}
 							<li
-								class="home-preview__row"
+								class="home-preview__row home-preview__row--enter"
 								style="--row-delay: {(i + 1) * 90}ms"
-								class:home-preview__row--enter={mounted}
 							>
 								<span
 									class="home-preview__status home-preview__status--{row.status}"
@@ -925,11 +900,12 @@
 	}
 
 	.animate-fade-in {
-		animation: fade-in 0.7s ease-out forwards;
+		/* `both` keeps the from-keyframe during delay so content does not flash */
+		animation: fade-in 0.7s ease-out both;
 	}
 
 	.animate-fade-in-up {
-		animation: fade-in-up 0.7s ease-out forwards;
+		animation: fade-in-up 0.7s ease-out both;
 	}
 
 	.animation-delay-100 {
