@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="360" height="14" viewBox="0 0 360 14" role="img" aria-label="Loading"><style>
+<svg preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" width="360" height="14" viewBox="0 0 360 14" role="img" aria-label="Loading"><style>
 .fill {clip-path:polygon(0% 0,50% 0,calc(50% - 12px) 100%,calc(0% - 12px) 100%)}
 @media (prefers-reduced-motion:no-preference) {
  .fill {animation:progress 2.4s linear infinite}

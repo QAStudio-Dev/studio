@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="360" height="14" viewBox="0 0 360 14" role="img" aria-label="Loading"><path fill="#333942" d="M0 7 12 0H348L360 7 348 14H12Z"/><path fill="#3e4651" d="M12,0 36,0 28,7Z"/>
+<svg preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" width="360" height="14" viewBox="0 0 360 14" role="img" aria-label="Loading"><path fill="#333942" d="M0 7 12 0H348L360 7 348 14H12Z"/><path fill="#3e4651" d="M12,0 36,0 28,7Z"/>
 <path fill="#292e36" d="M36,14 12,14 28,7Z"/>
 <path fill="#48515e" d="M12,0 28,7 12,14Z"/>
 <path fill="#48515e" d="M36,0 60,0 44,7Z"/>
