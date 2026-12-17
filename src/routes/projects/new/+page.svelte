@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { FolderPlus, AlertCircle, Sparkles } from '@lucide/svelte';
 	import { triggerProjectsRefresh } from '$lib/stores/projectStore';
+	import QALoader from '$lib/loaders/o-spinner/QALoader.svelte';
 	import type { PageData } from './$types';
 
 	let { data }: { data: PageData } = $props();
@@ -220,6 +221,7 @@
 					disabled={loading || !name.trim() || !key.trim()}
 				>
 					{#if loading}
+						<span class="mr-2 inline-flex"><QALoader label="Creating" /></span>
 						Creating...
 					{:else}
 						Create Project

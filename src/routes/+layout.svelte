@@ -10,6 +10,7 @@
 	import { clearSelectedProject } from '$lib/stores/projectStore';
 	import { browser } from '$app/environment';
 	import { navigating } from '$app/stores';
+	import QALine from '$lib/line/continuous/QALine.svelte';
 
 	let { children, data } = $props();
 
@@ -62,10 +63,10 @@
 <div class="flex min-h-screen flex-col">
 	<Header />
 
-	<!-- Loading bar -->
+	<!-- Loading bar: keep continuous QALine at the designed 14px height so it does not cover the header -->
 	{#if $navigating}
-		<div class="fixed top-0 right-0 left-0 z-[100] h-1 bg-primary-500/20">
-			<div class="animate-loading-bar h-full bg-primary-500"></div>
+		<div class="nav-qaline pointer-events-none fixed top-0 right-0 left-0 z-[100]">
+			<QALine label="Navigating" />
 		</div>
 	{/if}
 
@@ -76,3 +77,14 @@
 	<Footer />
 	<AppToaster />
 </div>
+
+<style>
+	.nav-qaline :global(.line) {
+		aspect-ratio: auto;
+		height: 14px;
+	}
+
+	.nav-qaline :global(img) {
+		object-fit: fill;
+	}
+</style>

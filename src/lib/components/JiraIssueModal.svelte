@@ -1,6 +1,7 @@
 <script lang="ts">
-	import { X, ExternalLink, Loader2, AlertCircle } from '@lucide/svelte';
+	import { X, ExternalLink, AlertCircle } from '@lucide/svelte';
 	import { onMount } from 'svelte';
+	import QALoader from '$lib/loaders/original/QALoader.svelte';
 
 	interface Props {
 		open: boolean;
@@ -323,7 +324,9 @@
 
 				{#if loadingIntegrations}
 					<div class="flex items-center justify-center py-12">
-						<Loader2 class="h-8 w-8 animate-spin text-primary-500" />
+						<span class="inline-flex"
+							><QALoader label="Loading integrations" width={32} /></span
+						>
 					</div>
 				{:else if integrations.length === 0}
 					<div class="py-8 text-center">
@@ -484,7 +487,9 @@
 									!selectedIssueType}
 							>
 								{#if loading}
-									<Loader2 class="mr-2 h-4 w-4 animate-spin" />
+									<span class="mr-2 inline-flex"
+										><QALoader label="Creating" width={16} /></span
+									>
 									Creating...
 								{:else}
 									Create Issue

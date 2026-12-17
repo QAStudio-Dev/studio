@@ -12,6 +12,8 @@
 		Settings
 	} from '@lucide/svelte';
 	import { E164_PHONE_REGEX } from '$lib/validation/twilio';
+	import QALoader from '$lib/loaders/original/QALoader.svelte';
+	import QABar from '$lib/loaders/o-spinner/QALoader.svelte';
 
 	// Constants
 	const AUTO_REFRESH_INTERVAL_MS = 5000; // Poll for new messages every 5 seconds
@@ -444,7 +446,10 @@
 	</div>
 
 	{#if loading}
-		<div class="card p-6 text-center">
+		<div class="flex flex-col items-center gap-3 card p-6 text-center">
+			<span class="inline-flex w-full max-w-xs justify-center"
+				><QABar variant="bar" label="Loading" /></span
+			>
 			<p class="text-surface-600-400">Loading...</p>
 		</div>
 	{:else if !twilioEnabled}
@@ -551,7 +556,9 @@
 						disabled={sending}
 					>
 						{#if sending}
-							<RefreshCw class="mr-2 h-4 w-4 animate-spin" />
+							<span class="mr-2 inline-flex"
+								><QALoader label="Sending" width={16} /></span
+							>
 							Sending...
 						{:else}
 							<Send class="mr-2 h-4 w-4" />
@@ -587,7 +594,9 @@
 
 				{#if loadingMessages && messages.length === 0}
 					<div class="py-8 text-center text-surface-600-400">
-						<RefreshCw class="mx-auto mb-2 h-8 w-8 animate-spin" />
+						<span class="mx-auto mb-2 inline-flex"
+							><QALoader label="Loading messages" width={32} /></span
+						>
 						<p>Loading messages...</p>
 					</div>
 				{:else if messages.length === 0}

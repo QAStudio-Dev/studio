@@ -12,7 +12,6 @@
 		ChevronLeft,
 		ChevronRight,
 		ChevronDown,
-		Loader2,
 		ArrowLeft,
 		Calendar,
 		User,
@@ -34,6 +33,7 @@
 	import ErrorDisplay from '$lib/components/ErrorDisplay.svelte';
 	import PageSkeleton from '$lib/components/PageSkeleton.svelte';
 	import { isTimeoutError } from '$lib/utils/error-formatter';
+	import QALoader from '$lib/loaders/original/QALoader.svelte';
 
 	let { data } = $props();
 	let { testRun, stats } = $derived(data);
@@ -768,7 +768,9 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 					</button>
 				{:else if loadingSummary}
 					<div class="flex items-center gap-2 text-sm text-primary-500">
-						<Loader2 class="h-4 w-4 animate-spin" />
+						<span class="inline-flex"
+							><QALoader label="Generating AI insights" width={16} /></span
+						>
 						<span>Generating AI insights...</span>
 					</div>
 				{:else if runSummary}
@@ -1027,7 +1029,12 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 													<div
 														class="flex items-center gap-2 text-sm text-surface-600-400"
 													>
-														<Loader2 class="h-4 w-4 animate-spin" />
+														<span class="inline-flex"
+															><QALoader
+																label="Loading details"
+																width={16}
+															/></span
+														>
 														Loading details...
 													</div>
 												{/if}
@@ -1100,9 +1107,12 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 															<div
 																class="flex items-center gap-3 text-primary-500"
 															>
-																<Loader2
-																	class="h-5 w-5 animate-spin"
-																/>
+																<span class="inline-flex"
+																	><QALoader
+																		label="Analyzing failure with AI"
+																		width={20}
+																	/></span
+																>
 																<span class="font-medium"
 																	>Analyzing failure with AI...</span
 																>
@@ -1166,9 +1176,12 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 															<div
 																class="flex items-center gap-3 text-primary-500"
 															>
-																<Loader2
-																	class="h-5 w-5 animate-spin"
-																/>
+																<span class="inline-flex"
+																	><QALoader
+																		label="Analyzing trace with AI"
+																		width={20}
+																	/></span
+																>
 																<span class="font-medium"
 																	>Analyzing trace with AI...</span
 																>
@@ -1436,7 +1449,9 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 						disabled={isSubmitting}
 					>
 						{#if isSubmitting}
-							<Loader2 class="mr-2 h-4 w-4 animate-spin" />
+							<span class="mr-2 inline-flex"
+								><QALoader label="Saving" width={16} /></span
+							>
 							Saving...
 						{:else}
 							Save Changes
@@ -1487,7 +1502,9 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 					disabled={isSubmitting}
 				>
 					{#if isSubmitting}
-						<Loader2 class="mr-2 h-4 w-4 animate-spin" />
+						<span class="mr-2 inline-flex"
+							><QALoader label="Deleting" width={16} /></span
+						>
 						Deleting...
 					{:else}
 						<Trash2 class="mr-2 h-4 w-4" />

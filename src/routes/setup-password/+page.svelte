@@ -5,6 +5,7 @@
 	import PasswordRequirements, {
 		validatePassword
 	} from '$lib/components/PasswordRequirements.svelte';
+	import QALoader from '$lib/loaders/o-spinner/QALoader.svelte';
 
 	let { data } = $props();
 
@@ -173,7 +174,12 @@
 					class="btn w-full preset-filled-primary-500"
 					disabled={loading}
 				>
-					{loading ? 'Setting password...' : 'Set Password & Continue'}
+					{#if loading}
+						<span class="mr-2 inline-flex"><QALoader label="Setting password" /></span>
+						Setting password...
+					{:else}
+						Set Password & Continue
+					{/if}
 				</button>
 			</form>
 

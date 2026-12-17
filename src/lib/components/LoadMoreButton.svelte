@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Loader2 } from '@lucide/svelte';
+	import QALoader from '$lib/loaders/original/QALoader.svelte';
 
 	interface Props {
 		loading?: boolean;
@@ -14,7 +14,7 @@
 {#if hasMore}
 	<button onclick={onLoadMore} disabled={loading} class="btn w-full preset-tonal {className}">
 		{#if loading}
-			<Loader2 class="h-4 w-4 animate-spin" />
+			<span class="inline-flex"><QALoader label="Loading" width={16} /></span>
 			<span>Loading...</span>
 		{:else}
 			<span>Load More</span>
@@ -30,18 +30,5 @@
 		align-items: center;
 		justify-content: center;
 		gap: 0.5rem;
-	}
-
-	.animate-spin {
-		animation: spin 1s linear infinite;
-	}
-
-	@keyframes spin {
-		from {
-			transform: rotate(0deg);
-		}
-		to {
-			transform: rotate(360deg);
-		}
 	}
 </style>

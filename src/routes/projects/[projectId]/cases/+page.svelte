@@ -15,7 +15,6 @@
 		GripVertical,
 		Play,
 		Trash2,
-		Loader2,
 		Search
 	} from '@lucide/svelte';
 	import { Dialog, Portal } from '@skeletonlabs/skeleton-svelte';
@@ -23,6 +22,7 @@
 	import { untrack } from 'svelte';
 	import DraggableTestCase from '$lib/components/DraggableTestCase.svelte';
 	import TestCaseDropZone from '$lib/components/TestCaseDropZone.svelte';
+	import QALoader from '$lib/loaders/original/QALoader.svelte';
 	import TestCaseInsertionZone from '$lib/components/TestCaseInsertionZone.svelte';
 	import NestedTestSuite from '$lib/components/NestedTestSuite.svelte';
 	import NestedSuiteTestCases from '$lib/components/NestedSuiteTestCases.svelte';
@@ -1012,7 +1012,9 @@
 								<div
 									class="flex items-center gap-2 py-4 text-sm text-surface-600-400"
 								>
-									<Loader2 class="h-4 w-4 animate-spin" />
+									<span class="inline-flex"
+										><QALoader label="Loading test cases" width={16} /></span
+									>
 									Loading test cases…
 								</div>
 							{/if}
@@ -1137,7 +1139,9 @@
 						<Dialog.Description class="space-y-6">
 							{#if modalLoading}
 								<div class="flex items-center gap-2 text-sm text-surface-600-400">
-									<Loader2 class="h-4 w-4 animate-spin" />
+									<span class="inline-flex"
+										><QALoader label="Loading details" width={16} /></span
+									>
 									Loading details…
 								</div>
 							{:else if modalError}
@@ -1252,7 +1256,9 @@
 					disabled={deleting}
 				>
 					{#if deleting}
-						<Loader2 class="mr-2 h-4 w-4 animate-spin" />
+						<span class="mr-2 inline-flex"
+							><QALoader label="Deleting" width={16} /></span
+						>
 						Deleting...
 					{:else}
 						<Trash2 class="mr-2 h-4 w-4" />

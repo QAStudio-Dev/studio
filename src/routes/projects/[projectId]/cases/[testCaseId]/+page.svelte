@@ -14,7 +14,6 @@
 		Edit,
 		ArrowLeft,
 		Sparkles,
-		Loader2,
 		ChevronDown,
 		ChevronRight,
 		X,
@@ -28,6 +27,7 @@
 	import LoadMoreButton from '$lib/components/LoadMoreButton.svelte';
 	import { onMount } from 'svelte';
 	import { removeAnsiCodes } from '$lib/utils/error-formatter';
+	import QALoader from '$lib/loaders/original/QALoader.svelte';
 	import { invalidateAll, goto } from '$app/navigation';
 	import {
 		classifyTestCaseSteps,
@@ -684,7 +684,12 @@ ${testCase.expectedResult || 'See test case for details'}`;
 														<div
 															class="flex items-center gap-2 text-sm text-primary-500"
 														>
-															<Loader2 class="h-4 w-4 animate-spin" />
+															<span class="inline-flex"
+																><QALoader
+																	label="Analyzing failure with AI"
+																	width={16}
+																/></span
+															>
 															<span>Analyzing failure with AI...</span
 															>
 														</div>
@@ -1085,7 +1090,9 @@ ${testCase.expectedResult || 'See test case for details'}`;
 						disabled={savingEdit}
 					>
 						{#if savingEdit}
-							<Loader2 class="mr-2 h-4 w-4 animate-spin" />
+							<span class="mr-2 inline-flex"
+								><QALoader label="Saving" width={16} /></span
+							>
 							Saving...
 						{:else}
 							<Save class="mr-2 h-4 w-4" />
@@ -1148,7 +1155,9 @@ ${testCase.expectedResult || 'See test case for details'}`;
 					disabled={deleting}
 				>
 					{#if deleting}
-						<Loader2 class="mr-2 h-4 w-4 animate-spin" />
+						<span class="mr-2 inline-flex"
+							><QALoader label="Deleting" width={16} /></span
+						>
 						Deleting...
 					{:else}
 						<Trash2 class="mr-2 h-4 w-4" />

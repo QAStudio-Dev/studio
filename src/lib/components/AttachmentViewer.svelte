@@ -8,6 +8,7 @@
 		Image as ImageIcon
 	} from '@lucide/svelte';
 	import { Dialog, Portal } from '@skeletonlabs/skeleton-svelte';
+	import QALoader from '$lib/loaders/original/QALoader.svelte';
 
 	interface Props {
 		attachments: Array<{
@@ -280,9 +281,12 @@
 													class="flex h-full w-full items-center justify-center"
 												>
 													<div class="text-center">
-														<div
-															class="inline-block h-8 w-8 animate-spin rounded-full border-4 border-primary-500 border-t-transparent"
-														></div>
+														<span class="inline-flex"
+															><QALoader
+																label="Loading trace viewer"
+																width={32}
+															/></span
+														>
 														<p class="mt-4 text-surface-600-400">
 															Loading trace viewer...
 														</p>
@@ -312,9 +316,12 @@
 										>
 											{#if loadingMarkdown[attachment.id]}
 												<div class="py-8 text-center text-surface-600-400">
-													<div
-														class="inline-block h-6 w-6 animate-spin rounded-full border-2 border-current border-t-transparent"
-													></div>
+													<span class="inline-flex"
+														><QALoader
+															label="Loading markdown"
+															width={24}
+														/></span
+													>
 													<span class="ml-2">Loading markdown...</span>
 												</div>
 											{:else if markdownContents[attachment.id]}

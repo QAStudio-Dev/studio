@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import QALoader from '$lib/loaders/o-spinner/QALoader.svelte';
 
 	const user = $derived(page.data.user);
 
@@ -149,7 +150,14 @@
 							class="btn preset-filled-primary-500"
 							disabled={loading}
 						>
-							{loading ? 'Changing password...' : 'Change Password'}
+							{#if loading}
+								<span class="mr-2 inline-flex"
+									><QALoader label="Changing password" /></span
+								>
+								Changing password...
+							{:else}
+								Change Password
+							{/if}
 						</button>
 						<a href="/settings" class="btn preset-tonal-primary"> Cancel </a>
 					</div>
