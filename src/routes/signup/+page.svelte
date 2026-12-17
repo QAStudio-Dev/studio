@@ -5,6 +5,7 @@
 		validatePassword
 	} from '$lib/components/PasswordRequirements.svelte';
 	import QaLogo from '$lib/components/QaLogo.svelte';
+	import QALoader from '$lib/loaders/o-spinner/QALoader.svelte';
 
 	let { data } = $props();
 
@@ -207,7 +208,12 @@
 					class="btn w-full preset-filled-primary-500"
 					disabled={loading}
 				>
-					{loading ? 'Creating account...' : 'Create account'}
+					{#if loading}
+						<span class="mr-2 inline-flex"><QALoader label="Creating account" /></span>
+						Creating account...
+					{:else}
+						Create account
+					{/if}
 				</button>
 			</form>
 

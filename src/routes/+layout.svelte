@@ -10,6 +10,7 @@
 	import { clearSelectedProject } from '$lib/stores/projectStore';
 	import { browser } from '$app/environment';
 	import { navigating } from '$app/stores';
+	import QALine from '$lib/line/continuous/QALine.svelte';
 
 	let { children, data } = $props();
 
@@ -64,8 +65,8 @@
 
 	<!-- Loading bar -->
 	{#if $navigating}
-		<div class="fixed top-0 right-0 left-0 z-[100] h-1 bg-primary-500/20">
-			<div class="animate-loading-bar h-full bg-primary-500"></div>
+		<div class="fixed top-0 right-0 left-0 z-[100]">
+			<QALine label="Navigating" />
 		</div>
 	{/if}
 

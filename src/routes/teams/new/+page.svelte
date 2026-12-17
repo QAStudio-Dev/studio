@@ -3,6 +3,7 @@
 	import { Check, Sparkles, Users, Zap } from '@lucide/svelte';
 	import { env } from '$env/dynamic/public';
 	import { PRICING, getMonthlyEquivalent } from '$lib/constants/pricing';
+	import QALoader from '$lib/loaders/o-spinner/QALoader.svelte';
 
 	let teamName = $state('');
 	let teamDescription = $state('');
@@ -326,7 +327,7 @@
 		>
 			{#if loading}
 				<span class="inline-flex items-center gap-2">
-					<span class="animate-spin">⏳</span>
+					<span class="inline-flex"><QALoader label="Creating" /></span>
 					Creating...
 				</span>
 			{:else if selectedPlan === 'pro'}

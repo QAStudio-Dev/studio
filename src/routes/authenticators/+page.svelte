@@ -8,6 +8,7 @@
 	import { parseOTPAuthURL, isValidBase32Secret } from '$lib/utils/otpauth-parser';
 	import { invalidateAll } from '$app/navigation';
 	import { getCsrfToken } from '$lib/utils/csrf';
+	import QALoader from '$lib/loaders/o-spinner/QALoader.svelte';
 
 	let { data }: { data: PageData } = $props();
 
@@ -373,9 +374,9 @@
 							disabled={isDeleting === token.id}
 						>
 							{#if isDeleting === token.id}
-								<div
-									class="h-4 w-4 animate-spin rounded-full border-2 border-error-500 border-t-transparent"
-								></div>
+								<span class="inline-flex"
+									><QALoader label="Deleting" width={16} /></span
+								>
 							{:else}
 								<Trash2 class="h-4 w-4" />
 							{/if}

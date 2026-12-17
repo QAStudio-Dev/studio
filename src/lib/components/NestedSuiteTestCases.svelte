@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { FolderOpen, Loader2, Plus } from '@lucide/svelte';
+	import { FolderOpen, Plus } from '@lucide/svelte';
 	import DraggableTestCase from './DraggableTestCase.svelte';
 	import TestCaseDropZone from './TestCaseDropZone.svelte';
 	import TestCaseInsertionZone from './TestCaseInsertionZone.svelte';
+	import QALoader from '$lib/loaders/original/QALoader.svelte';
 	import LoadMoreButton from './LoadMoreButton.svelte';
 
 	const PAGE_SIZE = 50;
@@ -186,7 +187,9 @@
 			<div>
 				{#if loadingCases && page === 0}
 					<div class="flex items-center gap-2 py-4 text-sm text-surface-600-400">
-						<Loader2 class="h-4 w-4 animate-spin" />
+						<span class="inline-flex"
+							><QALoader label="Loading test cases" width={16} /></span
+						>
 						Loading test cases…
 					</div>
 				{:else if fetchError}

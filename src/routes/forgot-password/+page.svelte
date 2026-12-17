@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { handleCsrfError } from '$lib/utils/csrf';
+	import QALoader from '$lib/loaders/o-spinner/QALoader.svelte';
 
 	let { data } = $props();
 
@@ -119,7 +120,12 @@
 						class="btn w-full preset-filled-primary-500"
 						disabled={loading}
 					>
-						{loading ? 'Sending...' : 'Send reset link'}
+						{#if loading}
+							<span class="mr-2 inline-flex"><QALoader label="Sending" /></span>
+							Sending...
+						{:else}
+							Send reset link
+						{/if}
 					</button>
 				</form>
 

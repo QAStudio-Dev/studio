@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 960 960" role="img" aria-label="Loading">
+<title>Loading</title>
+<style>
+@keyframes orbit {0%,28%,100%{opacity:0}6%,10.5%{opacity:1}}
+@media (prefers-reduced-motion:no-preference){.pulse{animation:orbit 1.6s linear infinite}}
+</style>
+<g transform="translate(72 900) scale(1 -1)"><path fill-rule="evenodd" d="M408 876 780 656V184L408 -36L36 184V656ZM408 696 192 568V272L408 144L624 272V568Z" fill="#333942" />
+<path fill-rule="evenodd" d="M408 876 192 568 36 656ZM36 656 192 568 112 420ZM36 184 192 272 276 128ZM408 144V-36L276 128Z" fill="#48515E" />
+<path fill-rule="evenodd" d="M408 876 780 656 624 568ZM624 272 780 184 540 128ZM36 656 408 876 276 704Z" fill="#3E4651" />
+<path fill-rule="evenodd" d="M408 876 540 704 408 696 276 704ZM540 704 780 656 624 568Z" fill="#535D6B" />
+<path fill-rule="evenodd" d="M36 656 276 704 192 568ZM192 568V272L112 420ZM36 184 276 128 408 -36ZM408 144 540 128 408 -36ZM780 656V184L704 420Z" fill="#292E36" />
+<path fill-rule="evenodd" d="M408 696 540 704 624 568ZM624 568 704 420 624 272Z" fill="#22272F" />
+<path fill-rule="evenodd" d="M192 568 276 704 408 696ZM36 656 112 420 36 184ZM624 568 780 656 704 420ZM540 128 780 184 408 -36Z" fill="#393F49" />
+<path fill-rule="evenodd" d="M408 144 572 61 408 -36 244 61Z" fill="#333942" />
+<path fill-rule="evenodd" d="M244 61 408 144 356 54Z" fill="#3E4651" />
+<path fill-rule="evenodd" d="M356 54 572 61 408 -36Z" fill="#292E36" />
+<path fill-rule="evenodd" d="M356.0 54.0 572.0 61.0 408.0 -36.0 356.0 54.0Z" fill="#D9433E" class="pulse" opacity="0" style="animation-delay:-0.80987s"/>
+<path fill-rule="evenodd" d="M244.0 61.0 356.0 54.0 408.0 144.0Z" fill="#F45E54" class="pulse" opacity="0" style="animation-delay:-0.74588s"/>
+<path fill-rule="evenodd" d="M408.0 144.0 356.0 54.0 572.0 61.0Z" fill="#F45E54" class="pulse" opacity="0" style="animation-delay:-0.82837s"/>
+<path fill-rule="evenodd" d="M356.0 54.0 244.0 61.0 408.0 -36.0Z" fill="#F45E54" class="pulse" opacity="0" style="animation-delay:-0.75394s"/>
+<path fill-rule="evenodd" d="M36.0 656.0V184.0L112.0 420.0Z" fill="#F45E54" class="pulse" opacity="0" style="animation-delay:-0.40000s"/>
+<path fill-rule="evenodd" d="M624.0 568.0 704.0 420.0 780.0 656.0Z" fill="#F45E54" class="pulse" opacity="0" style="animation-delay:-1.30435s"/>
+<path fill-rule="evenodd" d="M540.0 128.0 510.944091796875 91.9002456665039 572.0 61.0 408.0 -36.0 780.0 184.0Z" fill="#F45E54" class="pulse" opacity="0" style="animation-delay:-0.91007s"/>
+<path fill-rule="evenodd" d="M192.0 568.0 408.0 696.0 276.0 704.0Z" fill="#F45E54" class="pulse" opacity="0" style="animation-delay:-0.11633s"/>
+<path fill-rule="evenodd" d="M624.0 568.0V272.0L704.0 420.0Z" fill="#D9433E" class="pulse" opacity="0" style="animation-delay:-1.20000s"/>
+<path fill-rule="evenodd" d="M624.0 568.0 540.0 704.0 408.0 696.0Z" fill="#D9433E" class="pulse" opacity="0" style="animation-delay:-1.48367s"/>
+<path fill-rule="evenodd" d="M192.0 568.0 112.0 420.0 192.0 272.0V568.0L276.0 704.0L36.0 656.0Z" fill="#D9433E" class="pulse" opacity="0" style="animation-delay:-0.28993s"/>
+<path fill-rule="evenodd" d="M780.0 656.0 704.0 420.0 780.0 184.0Z" fill="#D9433E" class="pulse" opacity="0" style="animation-delay:-1.20000s"/>
+<path fill-rule="evenodd" d="M36.0 184.0 408.0 -36.0 244.0 61.0 305.055908203125 91.9002456665039 276.0 128.0Z" fill="#D9433E" class="pulse" opacity="0" style="animation-delay:-0.68993s"/>
+<path fill-rule="evenodd" d="M540.0 128.0 408.0 144.0 510.944091796875 91.90023803710938Z" fill="#D9433E" class="pulse" opacity="0" style="animation-delay:-0.86530s"/>
+<path fill-rule="evenodd" d="M540.0 704.0 624.0 568.0 780.0 656.0Z" fill="#FF897C" class="pulse" opacity="0" style="animation-delay:-1.39046s"/>
+<path fill-rule="evenodd" d="M408.0 876.0 36.0 656.0 276.0 704.0Z" fill="#F45E54" class="pulse" opacity="0" style="animation-delay:-0.12138s"/>
+<path fill-rule="evenodd" d="M408.0 876.0 540.0 704.0 780.0 656.0Z" fill="#F45E54" class="pulse" opacity="0" style="animation-delay:-1.47862s"/>
+<path fill-rule="evenodd" d="M624.0 272.0 540.0 128.0 780.0 184.0Z" fill="#F45E54" class="pulse" opacity="0" style="animation-delay:-1.00802s"/>
+<path fill-rule="evenodd" d="M36.0 184.0 276.0 128.0 305.055908203125 91.9002456665039 408.0 144.0 276.0 128.0 192.0 272.0Z" fill="#FF897C" class="pulse" opacity="0" style="animation-delay:-0.66100s"/>
+<path fill-rule="evenodd" d="M36.0 656.0 112.0 420.0 192.0 568.0Z" fill="#FF897C" class="pulse" opacity="0" style="animation-delay:-0.29565s"/>
+<path fill-rule="evenodd" d="M624.0 272.0 780.0 184.0 704.0 420.0 624.0 272.0 408.0 144.0 540.0 128.0Z" fill="#F45E54" class="pulse" opacity="0" style="animation-delay:-1.01440s"/>
+<path fill-rule="evenodd" d="M112.0 420.0 36.0 184.0 192.0 272.0 112.0 420.0Z" fill="#F45E54" class="pulse" opacity="0" style="animation-delay:-0.48012s"/>
+<path fill-rule="evenodd" d="M408.0 144.0 192.0 272.0 276.0 128.0 408.0 144.0Z" fill="#F45E54" class="pulse" opacity="0" style="animation-delay:-0.71408s"/>
+<path fill-rule="evenodd" d="M408 876 540 704 408 696 276 704Z" fill="#F45E54" class="pulse" opacity="1" style="animation-delay:-1.60000s"/>
+<path fill-rule="evenodd" d="M408 876V696L276 704Z" fill="#FF897C" class="pulse" opacity="1" style="animation-delay:-1.60000s"/>
+<path fill-rule="evenodd" d="M408 876 540 704 458 756Z" fill="#D9433E" class="pulse" opacity="1" style="animation-delay:-1.60000s"/></g>
+</svg>

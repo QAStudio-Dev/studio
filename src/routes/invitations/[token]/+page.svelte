@@ -3,6 +3,7 @@
 	import { page } from '$app/stores';
 	import { UserCheck, Users, Shield, AlertCircle, CheckCircle, LogIn } from '@lucide/svelte';
 	import { Avatar } from '@skeletonlabs/skeleton-svelte';
+	import QALoader from '$lib/loaders/o-spinner/QALoader.svelte';
 
 	let { data } = $props();
 	let { invitation } = $derived(data);
@@ -202,8 +203,13 @@
 						class="btn flex-1 preset-filled-primary-500"
 						disabled={loading}
 					>
-						<CheckCircle class="mr-2 h-4 w-4" />
-						{loading ? 'Joining...' : 'Accept Invitation'}
+						{#if loading}
+							<span class="mr-2 inline-flex"><QALoader label="Joining" /></span>
+							Joining...
+						{:else}
+							<CheckCircle class="mr-2 h-4 w-4" />
+							Accept Invitation
+						{/if}
 					</button>
 
 					<button
