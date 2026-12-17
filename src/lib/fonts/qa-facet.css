@@ -1,14 +1,42 @@
 @font-face {
 	font-family: 'QA Facet';
-	src: url('./QAFacet.woff2') format('woff2');
+	src: url('./QAFacet-Regular.woff2') format('woff2');
+	font-weight: 400;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'QA Facet';
+	src: url('./QAFacet-Medium.woff2') format('woff2');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'QA Facet';
+	src: url('./QAFacet-Bold.woff2') format('woff2');
+	font-weight: 700;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'QA Facet Solid';
+	src: url('./QAFacetSolid-Regular.woff2') format('woff2');
 	font-weight: 400;
 	font-style: normal;
 	font-display: swap;
 }
 @font-face {
 	font-family: 'QA Facet Solid';
-	src: url('./QAFacetSolid.woff2') format('woff2');
-	font-weight: 400;
+	src: url('./QAFacetSolid-Medium.woff2') format('woff2');
+	font-weight: 500;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'QA Facet Solid';
+	src: url('./QAFacetSolid-Bold.woff2') format('woff2');
+	font-weight: 700;
 	font-style: normal;
 	font-display: swap;
 }
@@ -23,13 +51,13 @@
 .qa-display,
 .qa-solid {
 	font-family: 'QA Facet Solid', system-ui, sans-serif;
-	font-weight: 400;
+	font-weight: var(--qa-weight, 400);
+	font-size: var(--qa-size, clamp(2rem, 5vw, 4rem));
+	font-kerning: normal;
 	font-synthesis: none;
 	font-style: normal;
-	font-size: clamp(2rem, 5vw, 5rem);
-	line-height: 1.18;
-	letter-spacing: 0.012em;
-	font-kerning: normal;
+	line-height: 1.16;
+	letter-spacing: var(--qa-tracking, 0.006em);
 	text-wrap: balance;
 	overflow-wrap: anywhere;
 }

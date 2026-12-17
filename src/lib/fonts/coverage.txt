@@ -1,5 +1,4 @@
-QA Facet 1.1 — Both cuts, 234 mapped code points
-
+QA Facet 1.2 · 234 mapped code points in all six fonts
 U+0020     SPACE  space
 U+0021  !  EXCLAMATION MARK  uni0021
 U+0022  "  QUOTATION MARK  uni0022
