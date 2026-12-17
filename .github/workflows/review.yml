@@ -30,6 +30,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      issues: read
     # Floating major tag: always tracks the latest v0.x release.
     uses: qastudio-dev/review/.github/workflows/review.yml@v0
     with:
