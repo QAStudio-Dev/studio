@@ -5,7 +5,7 @@
 	color: var(--color-qa-ink);
 	font-size: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
 	line-height: 1.06;
-	letter-spacing: 0.012em;
+	letter-spacing: 0.006em;
 }
 
 .qa-heading.qa-solid,
@@ -13,5 +13,5 @@
 	color: var(--color-qa-ink);
 	font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
 	line-height: 1.12;
-	letter-spacing: 0.012em;
+	letter-spacing: 0.006em;
 }
