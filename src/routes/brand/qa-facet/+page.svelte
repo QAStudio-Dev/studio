@@ -13,14 +13,6 @@
 	const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz\n0123456789 · ÁÉÍÑÓÚ';
 </script>
 
-<svelte:head>
-	<title>QA Facet Mixed 2.1 — Brand typeface | QA Studio</title>
-	<meta
-		name="description"
-		content="Download QA Facet Mixed 2.1, the brand typeface for QA Studio. Designed by Ben Spurlock. SIL Open Font License 1.1."
-	/>
-</svelte:head>
-
 <section class="qa-page qa-section border-b border-qa-line">
 	<div class="qa-wrap max-w-3xl">
 		<p class="mb-4 text-sm tracking-[0.08em] text-qa-coral uppercase">Brand typeface</p>

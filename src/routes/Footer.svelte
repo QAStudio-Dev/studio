@@ -105,7 +105,7 @@
 							<li>
 								<a
 									href={link.href}
-									class="text-surface-600-400 transition-colors hover:text-primary-500"
+									class="inline-flex min-h-11 items-center text-surface-600-400 transition-colors hover:text-primary-500"
 									{...link.external
 										? { target: '_blank', rel: 'noopener noreferrer' }
 										: {}}
