@@ -100,7 +100,7 @@
 
 /* QA Studio brand tokens (style guide) — keep Concord + data-mode switcher */
 @theme static {
-	--font-qa-display: 'Space Grotesk', system-ui, sans-serif;
+	--font-qa-display: 'QA Facet Solid', system-ui, sans-serif;
 	--font-qa-body: 'Inter', system-ui, sans-serif;
 	--color-qa-canvas: #f8f9fb;
 	--color-qa-surface: #ffffff;
@@ -141,7 +141,8 @@ html[data-mode='dark'] {
 [data-theme='concord'] {
 	--typo-base--font-family: var(--font-qa-body);
 	--typo-heading--font-family: var(--font-qa-display);
-	--typo-heading--letter-spacing: -0.025em;
+	--typo-heading--font-weight: 400;
+	--typo-heading--letter-spacing: 0.012em;
 	--typo-anchor--color-light: #b5322d;
 	--typo-anchor--color-dark: #ff998e;
 	--typo-anchor--text-decoration-line: underline;
@@ -304,6 +305,15 @@ html[data-mode='dark'] .qa-logo-wrap .qa-logo--on-dark {
 	height: auto;
 }
 
+/* All site headers use QA Facet Solid (one weight; no synthetic bold) */
+:where(h1, h2, h3, h4, h5, h6) {
+	font-family: var(--font-qa-display);
+	font-weight: 400;
+	font-synthesis: none;
+	font-kerning: normal;
+	letter-spacing: 0.012em;
+}
+
 .qa-title,
 .qa-heading,
 .qa-subheading {
@@ -311,27 +321,28 @@ html[data-mode='dark'] .qa-logo-wrap .qa-logo--on-dark {
 	color: var(--color-qa-ink);
 	text-wrap: balance;
 	overflow-wrap: anywhere;
-	font-weight: 700;
+	font-weight: 400;
+	font-synthesis: none;
+	font-kerning: normal;
 }
 
 .qa-title {
 	max-width: 20ch;
 	font-size: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
 	line-height: 1.06;
-	letter-spacing: -0.03em;
+	letter-spacing: 0.012em;
 }
 
 .qa-heading {
 	font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
 	line-height: 1.12;
-	letter-spacing: -0.025em;
+	letter-spacing: 0.012em;
 }
 
 .qa-subheading {
 	font-size: clamp(1.375rem, 1.2rem + 0.8vw, 1.75rem);
 	line-height: 1.2;
-	letter-spacing: -0.015em;
-	font-weight: 600;
+	letter-spacing: 0.012em;
 }
 
 .qa-lead {

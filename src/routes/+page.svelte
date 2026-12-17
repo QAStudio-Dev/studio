@@ -879,7 +879,8 @@
 		margin: 0 0 0.75rem;
 		font-family: var(--font-qa-display);
 		font-size: 0.875rem;
-		font-weight: 700;
+		font-weight: 400;
+		font-synthesis: none;
 		letter-spacing: 0.08em;
 		color: var(--color-qa-coral);
 	}
