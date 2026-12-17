@@ -1,8 +1,8 @@
-/* Keep kit .qa-display / .qa-solid usable without their large default clamp */
+/* Keep kit .qa-display / .qa-solid usable without their large default clamp.
+   Leave max-width to .qa-title and max-w-* utilities so they can override. */
 .qa-title.qa-display,
 .qa-title.qa-solid {
 	color: var(--color-qa-ink);
-	max-width: 20ch;
 	font-size: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
 	line-height: 1.06;
 	letter-spacing: 0.012em;
