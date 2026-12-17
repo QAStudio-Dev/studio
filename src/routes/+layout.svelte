@@ -83,4 +83,8 @@
 		aspect-ratio: auto;
 		height: 14px;
 	}
+
+	.nav-qaline :global(img) {
+		object-fit: fill;
+	}
 </style>
