@@ -67,7 +67,7 @@
 	{#if fit === 'strip'}
 		<!-- Grey track tiles at native scale (no coral animation inside). -->
 		<div class="rail" aria-hidden="true">
-			{#each { length: stripTiles } as _, i (i)}
+			{#each Array.from({ length: stripTiles }, (_, i) => i) as i (i)}
 				<span class="tile">
 					<img
 						class="day"
@@ -94,7 +94,7 @@
 			aria-hidden="true"
 		>
 			<div class="rail">
-				{#each { length: stripTiles } as _, i (i)}
+				{#each Array.from({ length: stripTiles }, (_, i) => i) as i (i)}
 					<span class="tile">
 						<img alt="" src={fill} width={SVG_WIDTH} height={SVG_HEIGHT} />
 					</span>
