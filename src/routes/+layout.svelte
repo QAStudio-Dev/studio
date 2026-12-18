@@ -63,10 +63,10 @@
 <div class="flex min-h-screen flex-col">
 	<Header />
 
-	<!-- Loading bar: keep continuous QALine at the designed 14px height so it does not cover the header -->
+	<!-- Loading bar: strip fit tiles the continuous line at native 14px scale (no stretch) -->
 	{#if $navigating}
-		<div class="nav-qaline pointer-events-none fixed top-0 right-0 left-0 z-[100]">
-			<QALine label="Navigating" />
+		<div class="pointer-events-none fixed top-0 right-0 left-0 z-[100]">
+			<QALine fit="strip" label="Navigating" />
 		</div>
 	{/if}
 
@@ -77,14 +77,3 @@
 	<Footer />
 	<AppToaster />
 </div>
-
-<style>
-	.nav-qaline :global(.line) {
-		aspect-ratio: auto;
-		height: 14px;
-	}
-
-	.nav-qaline :global(img) {
-		object-fit: fill;
-	}
-</style>
