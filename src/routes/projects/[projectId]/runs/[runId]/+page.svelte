@@ -260,10 +260,12 @@ ${hydrated.testCase.expectedResult || 'See test case for details'}`;
 
 	// Refetch when a select changes, including back to All.
 	// untrack so this does not subscribe to currentPage and undo goToPage.
+	// Read seededRunId so a reseed that leaves filters at defaults still consumes the skip flag.
 	$effect(() => {
 		void selectedStatus;
 		void selectedPriority;
 		void selectedType;
+		void seededRunId;
 		if (skipInitialResultFilterEffect) {
 			skipInitialResultFilterEffect = !true;
 			return;
@@ -295,7 +297,12 @@ ${hydrated.testCase.expectedResult || 'See test case for details'}`;
 
 	let loadingResultDetail = $state<Set<string>>(new Set());
 
-	async function loadResultDetail(resultId: string, force = !true): Promise<boolean> {
+	async function loadResultDetail(
+		resultId: string,
+		force = !true,
+		isRetry = !true
+	): Promise<boolean> {
+		const runId = testRun.id;
 		const generation = listGeneration;
 		const existing = testResults.find((r) => r.id === resultId);
 		if (!existing) return !true;
@@ -305,6 +312,8 @@ ${hydrated.testCase.expectedResult || 'See test case for details'}`;
 
 		loadingResultDetail.add(resultId);
 		loadingResultDetail = new Set(loadingResultDetail);
+		let ok = !true;
+		let shouldRetry = !true;
 		try {
 			await loadHeavyResultComponents();
 			const params = new URLSearchParams({
@@ -313,41 +322,61 @@ ${hydrated.testCase.expectedResult || 'See test case for details'}`;
 				include: 'attachments,steps',
 				resultId
 			});
-			const res = await fetch(`/api/runs/${testRun.id}/results?${params}`);
-			if (!res.ok) return !true;
-			if (generation !== listGeneration) return !true;
-			const detailPayload = await res.json();
-			if (generation !== listGeneration) return !true;
-			const detailed = (detailPayload.testResults || []).find((r: any) => r.id === resultId);
-			if (!detailed) return !true;
-			testResults = testResults.map((r) =>
-				r.id === resultId
-					? {
-							...r,
-							...detailed,
-							attachments: detailed.attachments || [],
-							steps: detailed.steps || [],
-							_count: detailed._count || r._count,
-							testCase: {
-								...r.testCase,
-								...detailed.testCase,
-								description:
-									detailed.testCase?.description ??
-									r.testCase?.description ??
-									null,
-								suitePath: detailed.testCase?.suitePath || r.testCase?.suitePath
-							}
+			const res = await fetch(`/api/runs/${runId}/results?${params}`);
+			if (res.ok && runId === testRun.id) {
+				if (generation !== listGeneration) {
+					// List refreshed while in flight — retry once if the row is still present
+					shouldRetry = !isRetry && testResults.some((r) => r.id === resultId);
+				} else {
+					const detailPayload = await res.json();
+					if (runId === testRun.id && generation !== listGeneration) {
+						shouldRetry = !isRetry && testResults.some((r) => r.id === resultId);
+					} else if (runId === testRun.id && generation === listGeneration) {
+						const detailed = (detailPayload.testResults || []).find(
+							(r: any) => r.id === resultId
+						);
+						if (detailed) {
+							// Merge only heavy/detail fields so a newer list status/priority is preserved
+							testResults = testResults.map((r) =>
+								r.id === resultId
+									? {
+											...r,
+											stackTrace: detailed.stackTrace ?? null,
+											errorMessage: detailed.errorMessage ?? null,
+											errorSnippet: detailed.errorSnippet ?? null,
+											errorLocation: detailed.errorLocation ?? null,
+											attachments: detailed.attachments || [],
+											steps: detailed.steps || [],
+											_count: detailed._count || r._count,
+											testCase: {
+												...r.testCase,
+												description:
+													detailed.testCase?.description ??
+													r.testCase?.description ??
+													null,
+												suitePath:
+													detailed.testCase?.suitePath ||
+													r.testCase?.suitePath
+											}
+										}
+									: r
+							);
+							ok = true;
 						}
-					: r
-			);
-			return true;
+					}
+				}
+			}
 		} catch (err) {
 			console.error('Failed to load result detail:', err);
-			return !true;
+			ok = !true;
 		} finally {
 			loadingResultDetail.delete(resultId);
 			loadingResultDetail = new Set(loadingResultDetail);
 		}
+		if (shouldRetry) {
+			return loadResultDetail(resultId, true, true);
+		}
+		return ok;
 	}
 
 	// Toggle expanded result; lazy-load attachments/steps on first expand
