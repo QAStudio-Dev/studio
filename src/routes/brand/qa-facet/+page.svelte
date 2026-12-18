@@ -93,7 +93,7 @@
 					<p class="mb-2 text-sm text-qa-edge">{row.label} · {row.weight}</p>
 					<p
 						class="{previewClass} whitespace-pre-wrap"
-						style="--qa-weight: {row.weight}; --qa-size: {size}px"
+						style="--qa-weight: {row.weight}; font-size: {size}px"
 					>
 						{previewText}
 					</p>
