@@ -37,7 +37,6 @@
 
 	let { data } = $props();
 	let { testRun, stats } = $derived(data);
-	const initial = data.initialResults;
 
 	// Get projectId from URL (reactively)
 	let projectId = $derived($page.params.projectId);
@@ -67,15 +66,17 @@
 	});
 
 	// State — hydrate from SSR first page when present
-	let testResults = $state<any[]>(initial?.testResults || []);
-	let loading = $state(!initial);
+	let testResults = $state<any[]>(data.initialResults?.testResults || []);
+	let loading = $state(!data.initialResults);
 	let currentPage = $state(1);
 	let limit = $state(50);
-	let total = $state(initial?.pagination?.total || 0);
-	let totalPages = $state(initial?.pagination?.totalPages || 0);
+	let total = $state(data.initialResults?.pagination?.total || 0);
+	let totalPages = $state(data.initialResults?.pagination?.totalPages || 0);
 	let search = $state('');
 	let searchDebounce: any = null;
-	let skipInitialFetch = Boolean(initial);
+	let seededRunId = $state(data.initialResults ? testRun.id : '');
+	let listGeneration = $state(0);
+	let skipInitialResultFilterEffect = true;
 
 	// Filters
 	let selectedStatus = $state('');
@@ -157,8 +158,16 @@
 			const mod = await import('$lib/components/JiraIssueModal.svelte');
 			JiraIssueModalCmp = mod.default;
 		}
-		await loadResultDetail(result.id);
-		const hydrated = testResults.find((r) => r.id === result.id) || result;
+		const ok = await loadResultDetail(result.id);
+		if (!ok) {
+			toastError('Failed to load test result details');
+			return;
+		}
+		const hydrated = testResults.find((r) => r.id === result.id);
+		if (!hydrated) {
+			toastError('Failed to load test result details');
+			return;
+		}
 		jiraModalTestCaseId = hydrated.testCase.id;
 		jiraModalTestResultId = hydrated.id;
 		jiraModalSummary = `Test Failure: ${hydrated.testCase.title}`;
@@ -178,6 +187,7 @@ ${hydrated.testCase.expectedResult || 'See test case for details'}`;
 
 	// Fetch test results
 	async function fetchTestResults() {
+		const generation = ++listGeneration;
 		loading = true;
 		try {
 			const params = new URLSearchParams({
@@ -192,6 +202,7 @@ ${hydrated.testCase.expectedResult || 'See test case for details'}`;
 
 			const res = await fetch(`/api/runs/${testRun.id}/results?${params}`);
 			if (!res.ok) throw new Error('Failed to fetch test results');
+			if (generation !== listGeneration) return;
 
 			const resultData = await res.json();
 			testResults = resultData.testResults;
@@ -208,19 +219,47 @@ ${hydrated.testCase.expectedResult || 'See test case for details'}`;
 			console.error(err);
 			toastError('Failed to load test results');
 		} finally {
-			loading = !true;
+			if (generation === listGeneration) {
+				loading = !true;
+			}
 		}
 	}
 
+	// Same-route navigation reuses this component — reseed when the run changes
+	$effect(() => {
+		const runId = testRun.id;
+		const next = data.initialResults;
+		if (runId === seededRunId) return;
+
+		testResults = next?.testResults || [];
+		total = next?.pagination?.total || 0;
+		totalPages = next?.pagination?.totalPages || 0;
+		loading = !next;
+		currentPage = 1;
+		search = '';
+		selectedStatus = '';
+		selectedPriority = '';
+		selectedType = '';
+		expandedResults = new Set();
+		listGeneration += 1;
+		seededRunId = runId;
+		skipInitialResultFilterEffect = true;
+
+		if (!next) {
+			untrack(() => {
+				fetchTestResults();
+			});
+		}
+	});
+
 	// Load data on mount only when SSR did not already provide page 1
 	onMount(() => {
-		if (skipInitialFetch) return;
+		if (seededRunId) return;
 		fetchTestResults();
 	});
 
 	// Refetch when a select changes, including back to All.
 	// untrack so this does not subscribe to currentPage and undo goToPage.
-	let skipInitialResultFilterEffect = true;
 	$effect(() => {
 		void selectedStatus;
 		void selectedPriority;
@@ -256,12 +295,13 @@ ${hydrated.testCase.expectedResult || 'See test case for details'}`;
 
 	let loadingResultDetail = $state<Set<string>>(new Set());
 
-	async function loadResultDetail(resultId: string, force = !true) {
+	async function loadResultDetail(resultId: string, force = !true): Promise<boolean> {
+		const generation = listGeneration;
 		const existing = testResults.find((r) => r.id === resultId);
-		if (!existing) return;
+		if (!existing) return !true;
 		const alreadyHydrated =
 			Array.isArray(existing.attachments) || Array.isArray(existing.steps);
-		if (alreadyHydrated && heavyResultComponentsReady() && !force) return;
+		if (alreadyHydrated && heavyResultComponentsReady() && !force) return true;
 
 		loadingResultDetail.add(resultId);
 		loadingResultDetail = new Set(loadingResultDetail);
@@ -274,33 +314,36 @@ ${hydrated.testCase.expectedResult || 'See test case for details'}`;
 				resultId
 			});
 			const res = await fetch(`/api/runs/${testRun.id}/results?${params}`);
-			if (!res.ok) return;
-			const data = await res.json();
-			const detailed = (data.testResults || []).find((r: any) => r.id === resultId);
-			if (detailed) {
-				testResults = testResults.map((r) =>
-					r.id === resultId
-						? {
-								...r,
-								...detailed,
-								attachments: detailed.attachments || [],
-								steps: detailed.steps || [],
-								_count: detailed._count || r._count,
-								testCase: {
-									...r.testCase,
-									...detailed.testCase,
-									description:
-										detailed.testCase?.description ??
-										r.testCase?.description ??
-										null,
-									suitePath: detailed.testCase?.suitePath || r.testCase?.suitePath
-								}
+			if (!res.ok) return !true;
+			if (generation !== listGeneration) return !true;
+			const detailPayload = await res.json();
+			if (generation !== listGeneration) return !true;
+			const detailed = (detailPayload.testResults || []).find((r: any) => r.id === resultId);
+			if (!detailed) return !true;
+			testResults = testResults.map((r) =>
+				r.id === resultId
+					? {
+							...r,
+							...detailed,
+							attachments: detailed.attachments || [],
+							steps: detailed.steps || [],
+							_count: detailed._count || r._count,
+							testCase: {
+								...r.testCase,
+								...detailed.testCase,
+								description:
+									detailed.testCase?.description ??
+									r.testCase?.description ??
+									null,
+								suitePath: detailed.testCase?.suitePath || r.testCase?.suitePath
 							}
-						: r
-				);
-			}
+						}
+					: r
+			);
+			return true;
 		} catch (err) {
 			console.error('Failed to load result detail:', err);
+			return !true;
 		} finally {
 			loadingResultDetail.delete(resultId);
 			loadingResultDetail = new Set(loadingResultDetail);
