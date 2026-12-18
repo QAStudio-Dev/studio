@@ -29,6 +29,7 @@
 			links: [
 				{ label: 'About', href: '/about' },
 				{ label: 'QA Facet', href: '/brand/qa-facet' },
+				{ label: 'QA Facet Mono', href: '/brand/qa-facet-mono' },
 				{ label: 'Contact', href: '/contact' },
 				{ label: 'Privacy Policy', href: '/privacy' },
 				{ label: 'Terms of Service', href: '/terms' }
