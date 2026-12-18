@@ -54,11 +54,23 @@ describe('run results GET Output', () => {
 		_count: { attachments: 0, steps: 1 }
 	};
 
+	it('accepts list rows with null error fields (slim list payload)', () => {
+		const parsed = Output.parse({
+			testResults: [baseResult],
+			pagination: { page: 1, limit: 50, total: 1, totalPages: 1 }
+		});
+		expect(parsed.testResults[0].stackTrace).toBeNull();
+		expect(parsed.testResults[0].errorMessage).toBeNull();
+		expect(parsed.testResults[0].testCase.description).toBeNull();
+	});
+
 	it('accepts nested steps with stackTrace, location, and childSteps', () => {
 		const parsed = Output.parse({
 			testResults: [
 				{
 					...baseResult,
+					stackTrace: 'Error: boom',
+					errorMessage: 'boom',
 					steps: [
 						{
 							id: 'step_1',

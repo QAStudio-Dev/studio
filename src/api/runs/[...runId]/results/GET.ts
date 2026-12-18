@@ -1,11 +1,8 @@
 import { Endpoint, z, error } from 'sveltekit-api';
 import { db } from '$lib/server/db';
 import { requireApiAuth } from '$lib/server/api-auth';
-import { serializeDates } from '$lib/utils/date';
-import {
-	TEST_STEP_NESTING_DEPTH,
-	testResultStepsSelect
-} from '$lib/server/test-result-steps-select';
+import { getRunResultsForRun } from '$lib/server/run-results';
+import { TEST_STEP_NESTING_DEPTH } from '$lib/server/test-result-steps-select';
 
 const testStepStatusSchema = z.enum([
 	'PASSED',
@@ -121,10 +118,22 @@ export const Output = z.object({
 			fullTitle: z.string().nullable().describe('Full hierarchical test title'),
 			comment: z.string().nullable().describe('Result comment'),
 			duration: z.number().nullable().describe('Test duration in milliseconds'),
-			stackTrace: z.string().nullable().describe('Stack trace for failures'),
-			errorMessage: z.string().nullable().describe('Error message'),
-			errorSnippet: z.string().nullable().describe('Error code snippet'),
-			errorLocation: z.any().nullable().describe('Error location in code'),
+			stackTrace: z
+				.string()
+				.nullable()
+				.describe('Stack trace for failures (null on list; present on detail fetch)'),
+			errorMessage: z
+				.string()
+				.nullable()
+				.describe('Error message (null on list; present on detail fetch)'),
+			errorSnippet: z
+				.string()
+				.nullable()
+				.describe('Error code snippet (null on list; present on detail fetch)'),
+			errorLocation: z
+				.any()
+				.nullable()
+				.describe('Error location in code (null on list; present on detail fetch)'),
 			retry: z.number().describe('Retry attempt number'),
 			projectName: z.string().nullable().describe('Project/browser name'),
 			metadata: z.any().nullable().describe('Additional metadata'),
@@ -137,7 +146,10 @@ export const Output = z.object({
 				.object({
 					id: z.string(),
 					title: z.string(),
-					description: z.string().nullable(),
+					description: z
+						.string()
+						.nullable()
+						.describe('Test case description (null on list; present on detail fetch)'),
 					priority: z.enum(['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']),
 					type: z.enum([
 						'FUNCTIONAL',
@@ -206,7 +218,7 @@ export const Modifier = (r: any) => {
 	r.tags = ['Runs'];
 	r.summary = 'Get test results for a run';
 	r.description =
-		'Retrieve paginated test results for a specific test run with search and filtering capabilities. Returns results with nested test case details and suite hierarchy.';
+		'Retrieve paginated test results for a specific test run with search and filtering capabilities. Returns results with nested test case details and suite hierarchy. Large error fields are omitted from the default list and returned when fetching a single result with include=attachments,steps.';
 	return r;
 };
 
@@ -218,16 +230,6 @@ export default new Endpoint({ Param, Query, Output, Modifier }).handle(
 	async (input, event): Promise<any> => {
 		const { runId, page, limit, search, status, priority, type, include, resultId } = input;
 		const userId = await requireApiAuth(event);
-		const includeSet = new Set(
-			(include || '')
-				.split(',')
-				.map((s) => s.trim())
-				.filter(Boolean)
-		);
-		const includeAttachments = includeSet.has('attachments');
-		const includeSteps = includeSet.has('steps');
-
-		const skip = (page - 1) * limit;
 
 		// Verify test run access
 		const testRun = await db.testRun.findUnique({
@@ -259,175 +261,15 @@ export default new Endpoint({ Param, Query, Output, Modifier }).handle(
 			throw error(403, 'You do not have access to this test run');
 		}
 
-		// Build where clause for test results
-		const where: any = {
-			testRunId: runId
-		};
-
-		if (resultId) {
-			where.id = resultId;
-		}
-
-		// Filter by status
-		if (status) {
-			where.status = status;
-		}
-
-		// Build where clause for test case filtering
-		const testCaseWhere: any = {};
-
-		// Search in test case title
-		if (search) {
-			testCaseWhere.title = { contains: search, mode: 'insensitive' };
-		}
-
-		// Filter by priority
-		if (priority) {
-			testCaseWhere.priority = priority;
-		}
-
-		// Filter by type
-		if (type) {
-			testCaseWhere.type = type;
-		}
-
-		// If there are test case filters, add them to the where clause
-		if (Object.keys(testCaseWhere).length > 0) {
-			where.testCase = testCaseWhere;
-		}
-
-		// Get total count
-		const total = await db.testResult.count({ where });
-
-		const suitePathSelect = {
-			id: true,
-			name: true,
-			parent: {
-				select: {
-					id: true,
-					name: true,
-					parent: {
-						select: {
-							id: true,
-							name: true,
-							parent: {
-								select: {
-									id: true,
-									name: true,
-									parent: {
-										select: {
-											id: true,
-											name: true
-										}
-									}
-								}
-							}
-						}
-					}
-				}
-			}
-		} as const;
-
-		// Slim list by default; opt into attachments/steps via ?include=
-		const testResults = await db.testResult.findMany({
-			where,
-			skip,
-			take: limit,
-			orderBy: { executedAt: 'desc' },
-			select: {
-				id: true,
-				testCaseId: true,
-				testRunId: true,
-				status: true,
-				fullTitle: true,
-				comment: true,
-				duration: true,
-				stackTrace: true,
-				errorMessage: true,
-				errorSnippet: true,
-				errorLocation: true,
-				retry: true,
-				projectName: true,
-				executedBy: true,
-				executedAt: true,
-				createdAt: true,
-				updatedAt: true,
-				testCase: {
-					select: {
-						id: true,
-						title: true,
-						description: true,
-						priority: true,
-						type: true,
-						automationStatus: true,
-						suite: { select: suitePathSelect }
-					}
-				},
-				executor: {
-					select: {
-						id: true,
-						firstName: true,
-						lastName: true,
-						email: true
-					}
-				},
-				...(includeAttachments
-					? {
-							attachments: {
-								select: {
-									id: true,
-									filename: true,
-									originalName: true,
-									mimeType: true,
-									url: true,
-									size: true,
-									createdAt: true
-								},
-								orderBy: { createdAt: 'asc' as const }
-							}
-						}
-					: {}),
-				...(includeSteps ? { steps: testResultStepsSelect } : {}),
-				_count: {
-					select: {
-						attachments: true,
-						steps: true
-					}
-				}
-			}
-		});
-
-		// Build suite path for each result (traverse parent chain)
-		const resultsWithSuitePath = testResults.map((result) => {
-			const suitePath: { id: string; name: string }[] = [];
-
-			if (result.testCase.suite) {
-				let currentSuite: any = result.testCase.suite;
-				while (currentSuite) {
-					suitePath.unshift({ id: currentSuite.id, name: currentSuite.name });
-					currentSuite = currentSuite.parent;
-				}
-			}
-
-			return {
-				...result,
-				metadata: null,
-				consoleOutput: null,
-				testCase: {
-					...result.testCase,
-					suitePath
-				}
-			};
-		});
-
-		return serializeDates({
-			testResults: resultsWithSuitePath,
-			pagination: {
-				page: page,
-				limit: limit,
-				total,
-				totalPages: Math.ceil(total / limit)
-			}
+		return getRunResultsForRun(runId, {
+			page,
+			limit,
+			search,
+			status,
+			priority,
+			type,
+			include,
+			resultId
 		});
 	}
 );

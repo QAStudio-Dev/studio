@@ -37,6 +37,7 @@
 
 	let { data } = $props();
 	let { testRun, stats } = $derived(data);
+	const initial = data.initialResults;
 
 	// Get projectId from URL (reactively)
 	let projectId = $derived($page.params.projectId);
@@ -65,15 +66,16 @@
 		};
 	});
 
-	// State
-	let testResults = $state<any[]>([]);
-	let loading = $state(true);
+	// State — hydrate from SSR first page when present
+	let testResults = $state<any[]>(initial?.testResults || []);
+	let loading = $state(!initial);
 	let currentPage = $state(1);
 	let limit = $state(50);
-	let total = $state(0);
-	let totalPages = $state(0);
+	let total = $state(initial?.pagination?.total || 0);
+	let totalPages = $state(initial?.pagination?.totalPages || 0);
 	let search = $state('');
 	let searchDebounce: any = null;
+	let skipInitialFetch = Boolean(initial);
 
 	// Filters
 	let selectedStatus = $state('');
@@ -155,20 +157,22 @@
 			const mod = await import('$lib/components/JiraIssueModal.svelte');
 			JiraIssueModalCmp = mod.default;
 		}
-		jiraModalTestCaseId = result.testCase.id;
-		jiraModalTestResultId = result.id;
-		jiraModalSummary = `Test Failure: ${result.testCase.title}`;
-		jiraModalDescription = `**Test Case**: ${result.testCase.title}
+		await loadResultDetail(result.id);
+		const hydrated = testResults.find((r) => r.id === result.id) || result;
+		jiraModalTestCaseId = hydrated.testCase.id;
+		jiraModalTestResultId = hydrated.id;
+		jiraModalSummary = `Test Failure: ${hydrated.testCase.title}`;
+		jiraModalDescription = `**Test Case**: ${hydrated.testCase.title}
 **Test Run**: ${testRun.name}
 **Environment**: ${testRun.environment?.name || 'N/A'}
-**Status**: ${result.status}
-**Priority**: ${result.testCase.priority}
+**Status**: ${hydrated.status}
+**Priority**: ${hydrated.testCase.priority}
 
-${result.errorMessage ? `**Error Message**:\n${result.errorMessage}\n\n` : ''}${result.testCase.description ? `**Test Description**:\n${result.testCase.description}\n\n` : ''}**Steps to Reproduce**:
-${result.testCase.steps || 'See test case for details'}
+${hydrated.errorMessage ? `**Error Message**:\n${hydrated.errorMessage}\n\n` : ''}${hydrated.testCase.description ? `**Test Description**:\n${hydrated.testCase.description}\n\n` : ''}**Steps to Reproduce**:
+${hydrated.testCase.steps || 'See test case for details'}
 
 **Expected Result**:
-${result.testCase.expectedResult || 'See test case for details'}`;
+${hydrated.testCase.expectedResult || 'See test case for details'}`;
 		showJiraModal = true;
 	}
 
@@ -208,8 +212,9 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 		}
 	}
 
-	// Load data on mount
+	// Load data on mount only when SSR did not already provide page 1
 	onMount(() => {
+		if (skipInitialFetch) return;
 		fetchTestResults();
 	});
 
@@ -277,9 +282,19 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 					r.id === resultId
 						? {
 								...r,
+								...detailed,
 								attachments: detailed.attachments || [],
 								steps: detailed.steps || [],
-								_count: detailed._count || r._count
+								_count: detailed._count || r._count,
+								testCase: {
+									...r.testCase,
+									...detailed.testCase,
+									description:
+										detailed.testCase?.description ??
+										r.testCase?.description ??
+										null,
+									suitePath: detailed.testCase?.suitePath || r.testCase?.suitePath
+								}
 							}
 						: r
 				);
