@@ -1,10 +1,10 @@
 ---
 id: nav-qaline-intentional-stretch
 kind: invariant
-status: active
-confidence: medium
+status: superseded
+confidence: high
 paths:
-  - "src/app.css"
+  - "src/routes/+layout.svelte"
   - "src/lib/line/continuous/QALine.svelte"
   - "src/lib/line/continuous/qa-line-dark.svg"
   - "src/lib/line/continuous/qa-line-light.svg"
@@ -15,7 +15,9 @@ source:
   pr: 164
   head: d2a0f887d1faed49927a5a1f197fb9dacc8bf734
   merged_at: 2026-12-17T20:21:01Z
-summary: "Nav QA line non-uniform stretch across the 14px strip is intended full-bleed behavior."
+summary: "Superseded: nav QA line must not non-uniformly stretch; use fit=strip tiling instead."
 ---
 
-The continuous loading line is meant to fill the 14px navigation strip. Continuous SVGs set preserveAspectRatio to none, and images under .nav-qaline use object-fit fill. Non-uniform scaling on wide screens, including facet geometry, is the intended full-bleed look. Do not flag that distortion as a defect or restore uniform aspect ratio unless the nav-strip design itself changes.
+Earlier guidance treated non-uniform stretch (`preserveAspectRatio=none` + `object-fit: fill`) as the intended full-bleed look for the 14px navigation strip. That distortion makes facet geometry and end caps look pointed and stretched on wide viewports.
+
+Current design: navigation uses `<QALine fit="strip" />`, which tiles the middle rectangle of the 360×14 asset at native scale (cropping the 12px pointed caps) so the strip is full-bleed without stretching. Do not restore `object-fit: fill` / `preserveAspectRatio="none"` for the nav strip.
