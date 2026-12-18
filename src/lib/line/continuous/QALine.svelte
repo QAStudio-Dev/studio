@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { browser } from '$app/environment';
 	import day from './qa-line-light.svg?url';
 	import night from './qa-line-dark.svg?url';
 	import lightTrack from './track-light.svg?url';
@@ -10,8 +11,6 @@
 	const SVG_HEIGHT = 14;
 	const CAP = 12;
 	const TILE_WIDTH = SVG_WIDTH - CAP * 2;
-	/** Enough native-scale tiles for ultrawide viewports without stretching. */
-	const STRIP_TILES = 12;
 
 	let {
 		value,
@@ -35,6 +34,20 @@
 			? undefined
 			: `polygon(0 0,${progress + angle}% 0,${progress - angle}% 100%,0 100%)`
 	);
+
+	let lineEl: HTMLDivElement | undefined = $state();
+	let stripTiles = $state(1);
+
+	$effect(() => {
+		if (!browser || fit !== 'strip' || !lineEl) return;
+		const ro = new ResizeObserver((entries) => {
+			const entry = entries[0];
+			const width = entry.contentBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
+			stripTiles = Math.max(1, Math.ceil(width / TILE_WIDTH) + 1);
+		});
+		ro.observe(lineEl);
+		return () => ro.disconnect();
+	});
 </script>
 
 <div
@@ -49,11 +62,12 @@
 	style:--qa-line-w="{SVG_WIDTH}px"
 	style:--qa-line-cap="{CAP}px"
 	style:--qa-line-tile="{TILE_WIDTH}px"
+	bind:this={lineEl}
 >
 	{#if fit === 'strip'}
 		<!-- Grey track tiles at native scale (no coral animation inside). -->
 		<div class="rail" aria-hidden="true">
-			{#each { length: STRIP_TILES } as _, i (i)}
+			{#each { length: stripTiles } as _, i (i)}
 				<span class="tile">
 					<img
 						class="day"
@@ -80,7 +94,7 @@
 			aria-hidden="true"
 		>
 			<div class="rail">
-				{#each { length: STRIP_TILES } as _, i (i)}
+				{#each { length: stripTiles } as _, i (i)}
 					<span class="tile">
 						<img alt="" src={fill} width={SVG_WIDTH} height={SVG_HEIGHT} />
 					</span>
@@ -144,11 +158,12 @@
 	.fill-mask.indeterminate {
 		clip-path: polygon(0% 0, 50% 0, calc(50% - 12px) 100%, calc(0% - 12px) 100%);
 	}
-	.night,
-	:global(html[data-mode='dark']) .day {
+	/* Higher specificity than `.tile img` / `.line:not(.strip) > img` so theme switching works. */
+	.line img.night,
+	:global(html[data-mode='dark']) .line img.day {
 		display: none;
 	}
-	:global(html[data-mode='dark']) .night {
+	:global(html[data-mode='dark']) .line img.night {
 		display: block;
 	}
 	@media (prefers-reduced-motion: no-preference) {
