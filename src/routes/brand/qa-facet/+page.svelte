@@ -10,7 +10,20 @@
 		{ label: 'Bold', weight: 700, sample: 'Ship quality software' }
 	] as const;
 
+	const demoWeights = [
+		{ label: 'Regular', weight: 400 },
+		{ label: 'Medium', weight: 500 },
+		{ label: 'Bold', weight: 700 }
+	] as const;
+
 	const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ\nabcdefghijklmnopqrstuvwxyz\n0123456789 · ÁÉÍÑÓÚ';
+
+	let sample = $state('QA Studio');
+	let cut = $state<'solid' | 'faceted'>('faceted');
+	let size = $state(52);
+
+	const previewClass = $derived(cut === 'faceted' ? 'qa-display' : 'qa-solid');
+	const previewText = $derived(sample.normalize('NFC') || 'QA Studio');
 </script>
 
 <section class="qa-page qa-section border-b border-qa-line">
@@ -39,6 +52,54 @@
 		<p class="mt-4 text-sm text-qa-copy">
 			SIL Open Font License 1.1 · Six WOFF2s, CSS helpers, and coverage map
 		</p>
+	</div>
+</section>
+
+<section class="qa-section border-b border-qa-line bg-qa-canvas">
+	<div class="qa-wrap">
+		<h2 class="qa-heading mb-3">Try it</h2>
+		<p class="qa-lead mb-8 max-w-[48ch]">
+			Type anything, switch Solid vs Faceted, and scrub the size. Faceted color follows the
+			site theme toggle (day / night palette).
+		</p>
+
+		<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
+			<label class="flex min-w-[16rem] flex-1 flex-col gap-2 text-sm text-qa-copy">
+				<span class="font-medium text-qa-ink">Sample text</span>
+				<input
+					class="input w-full"
+					type="text"
+					bind:value={sample}
+					placeholder="QA Studio"
+					autocomplete="off"
+				/>
+			</label>
+			<label class="flex flex-col gap-2 text-sm text-qa-copy">
+				<span class="font-medium text-qa-ink">Cut</span>
+				<select class="select min-w-[10rem]" bind:value={cut}>
+					<option value="faceted">Faceted</option>
+					<option value="solid">Solid</option>
+				</select>
+			</label>
+			<label class="flex min-w-[12rem] flex-1 flex-col gap-2 text-sm text-qa-copy">
+				<span class="font-medium text-qa-ink">Size · {size}px</span>
+				<input class="w-full" type="range" min="18" max="96" bind:value={size} />
+			</label>
+		</div>
+
+		<div class="space-y-8">
+			{#each demoWeights as row (row.weight)}
+				<div>
+					<p class="mb-2 text-sm text-qa-edge">{row.label} · {row.weight}</p>
+					<p
+						class="{previewClass} whitespace-pre-wrap"
+						style="--qa-weight: {row.weight}; font-size: {size}px"
+					>
+						{previewText}
+					</p>
+				</div>
+			{/each}
+		</div>
 	</div>
 </section>
 
