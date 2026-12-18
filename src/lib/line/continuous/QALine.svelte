@@ -30,8 +30,6 @@
 			: undefined
 	);
 	const angle = $derived(Math.min(100 - (progress ?? 0), progress ?? 0, 100 / 60));
-	const daySrc = $derived(progress === undefined ? day : lightTrack);
-	const nightSrc = $derived(progress === undefined ? night : darkTrack);
 	const fillClip = $derived(
 		progress === undefined
 			? undefined
@@ -53,33 +51,45 @@
 	style:--qa-line-tile="{TILE_WIDTH}px"
 >
 	{#if fit === 'strip'}
+		<!-- Grey track tiles at native scale (no coral animation inside). -->
 		<div class="rail" aria-hidden="true">
 			{#each { length: STRIP_TILES } as _, i (i)}
 				<span class="tile">
-					<img class="day" alt="" src={daySrc} width={SVG_WIDTH} height={SVG_HEIGHT} />
 					<img
-						class="night"
+						class="day"
 						alt=""
-						src={nightSrc}
+						src={lightTrack}
 						width={SVG_WIDTH}
 						height={SVG_HEIGHT}
 					/>
-					{#if fillClip}
-						<img
-							alt=""
-							src={fill}
-							class="fill"
-							width={SVG_WIDTH}
-							height={SVG_HEIGHT}
-							style:clip-path={fillClip}
-						/>
-					{/if}
+					<img
+						class="night"
+						alt=""
+						src={darkTrack}
+						width={SVG_WIDTH}
+						height={SVG_HEIGHT}
+					/>
 				</span>
 			{/each}
 		</div>
+		<!-- One full-width coral sweep: tiled fill clipped by a single animated mask. -->
+		<div
+			class="fill-mask"
+			class:indeterminate={progress === undefined}
+			style:clip-path={fillClip}
+			aria-hidden="true"
+		>
+			<div class="rail">
+				{#each { length: STRIP_TILES } as _, i (i)}
+					<span class="tile">
+						<img alt="" src={fill} width={SVG_WIDTH} height={SVG_HEIGHT} />
+					</span>
+				{/each}
+			</div>
+		</div>
 	{:else}
-		<img class="day" alt="" src={daySrc} />
-		<img class="night" alt="" src={nightSrc} />
+		<img class="day" alt="" src={progress === undefined ? day : lightTrack} />
+		<img class="night" alt="" src={progress === undefined ? night : darkTrack} />
 		{#if fillClip}
 			<img alt="" src={fill} class="fill" style:clip-path={fillClip} />
 		{/if}
@@ -125,6 +135,15 @@
 		max-width: none;
 		display: block;
 	}
+	.fill-mask {
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+	}
+	/* Match continuous SVG static fill when motion is reduced. */
+	.fill-mask.indeterminate {
+		clip-path: polygon(0% 0, 50% 0, calc(50% - 12px) 100%, calc(0% - 12px) 100%);
+	}
 	.night,
 	:global(html[data-mode='dark']) .day {
 		display: none;
@@ -135,6 +154,25 @@
 	@media (prefers-reduced-motion: no-preference) {
 		.fill {
 			transition: clip-path 180ms linear;
+		}
+		.fill-mask:not(.indeterminate) {
+			transition: clip-path 180ms linear;
+		}
+		.fill-mask.indeterminate {
+			animation: strip-progress 2.4s linear infinite;
+		}
+	}
+	@keyframes strip-progress {
+		0% {
+			clip-path: polygon(0% 0, 0% 0, calc(0% - 12px) 100%, calc(0% - 12px) 100%);
+		}
+		74%,
+		82% {
+			clip-path: polygon(0% 0, 104% 0, calc(104% - 12px) 100%, calc(0% - 12px) 100%);
+		}
+		97%,
+		100% {
+			clip-path: polygon(104% 0, 104% 0, calc(104% - 12px) 100%, calc(104% - 12px) 100%);
 		}
 	}
 </style>
