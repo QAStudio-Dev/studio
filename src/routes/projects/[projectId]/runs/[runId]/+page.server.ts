@@ -3,6 +3,7 @@ import type { PageServerLoad } from './$types';
 import { db } from '$lib/server/db';
 import { sanitizeForMeta } from '$lib/utils/sanitize-meta';
 import { hasProjectAccess } from '$lib/server/access-control';
+import { getRunResultsForRun } from '$lib/server/run-results';
 import type { PageMetaTags } from '$lib/types/meta';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
@@ -14,57 +15,56 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 
 	const { runId } = params;
 
-	// Fetch test run with related data
-	const testRun = await db.testRun.findUnique({
-		where: { id: runId },
-		include: {
-			project: {
-				select: {
-					id: true,
-					name: true,
-					key: true,
-					createdBy: true,
-					teamId: true
-				}
-			},
-			environment: {
-				select: {
-					id: true,
-					name: true,
-					description: true
-				}
-			},
-			milestone: {
-				select: {
-					id: true,
-					name: true,
-					dueDate: true,
-					status: true
-				}
-			},
-			creator: {
-				select: {
-					id: true,
-					firstName: true,
-					lastName: true,
-					email: true
+	const [testRun, user] = await Promise.all([
+		db.testRun.findUnique({
+			where: { id: runId },
+			include: {
+				project: {
+					select: {
+						id: true,
+						name: true,
+						key: true,
+						createdBy: true,
+						teamId: true
+					}
+				},
+				environment: {
+					select: {
+						id: true,
+						name: true,
+						description: true
+					}
+				},
+				milestone: {
+					select: {
+						id: true,
+						name: true,
+						dueDate: true,
+						status: true
+					}
+				},
+				creator: {
+					select: {
+						id: true,
+						firstName: true,
+						lastName: true,
+						email: true
+					}
 				}
 			}
-		}
-	});
+		}),
+		db.user.findUnique({
+			where: { id: userId },
+			select: {
+				id: true,
+				teamId: true
+			}
+		})
+	]);
 
 	if (!testRun) {
 		throw error(404, { message: 'Test run not found' });
 	}
-
-	// Get user with team info
-	const user = await db.user.findUnique({
-		where: { id: userId },
-		select: {
-			id: true,
-			teamId: true
-		}
-	});
 
 	if (!user) {
 		throw error(401, { message: 'User not found' });
@@ -75,12 +75,20 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		throw error(403, { message: 'You do not have access to this test run' });
 	}
 
-	// Get statistics
-	const stats = await db.testResult.groupBy({
-		by: ['status'],
-		where: { testRunId: runId },
-		_count: true
-	});
+	const [stats, totalResults, initialResults] = await Promise.all([
+		db.testResult.groupBy({
+			by: ['status'],
+			where: { testRunId: runId },
+			_count: true
+		}),
+		db.testResult.count({
+			where: { testRunId: runId }
+		}),
+		getRunResultsForRun(runId, {
+			page: 1,
+			limit: 50
+		})
+	]);
 
 	const statusCounts = stats.reduce(
 		(acc, stat) => {
@@ -89,10 +97,6 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		},
 		{} as Record<string, number>
 	);
-
-	const totalResults = await db.testResult.count({
-		where: { testRunId: runId }
-	});
 
 	const pageMetaTags: PageMetaTags = {
 		title: `${sanitizeForMeta(testRun.name)} - Test Run`,
@@ -112,6 +116,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 			retest: statusCounts.RETEST || 0,
 			untested: statusCounts.UNTESTED || 0
 		},
+		initialResults,
 		pageMetaTags
 	};
 };

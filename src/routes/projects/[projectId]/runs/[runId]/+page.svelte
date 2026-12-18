@@ -65,15 +65,18 @@
 		};
 	});
 
-	// State
-	let testResults = $state<any[]>([]);
-	let loading = $state(true);
+	// State — hydrate from SSR first page when present
+	let testResults = $state<any[]>(data.initialResults?.testResults || []);
+	let loading = $state(!data.initialResults);
 	let currentPage = $state(1);
 	let limit = $state(50);
-	let total = $state(0);
-	let totalPages = $state(0);
+	let total = $state(data.initialResults?.pagination?.total || 0);
+	let totalPages = $state(data.initialResults?.pagination?.totalPages || 0);
 	let search = $state('');
 	let searchDebounce: any = null;
+	let seededRunId = $state(data.initialResults ? testRun.id : '');
+	let listGeneration = $state(0);
+	let skipInitialResultFilterEffect = true;
 
 	// Filters
 	let selectedStatus = $state('');
@@ -155,25 +158,36 @@
 			const mod = await import('$lib/components/JiraIssueModal.svelte');
 			JiraIssueModalCmp = mod.default;
 		}
-		jiraModalTestCaseId = result.testCase.id;
-		jiraModalTestResultId = result.id;
-		jiraModalSummary = `Test Failure: ${result.testCase.title}`;
-		jiraModalDescription = `**Test Case**: ${result.testCase.title}
+		const ok = await loadResultDetail(result.id);
+		if (!ok) {
+			toastError('Failed to load test result details');
+			return;
+		}
+		const hydrated = testResults.find((r) => r.id === result.id);
+		if (!hydrated) {
+			toastError('Failed to load test result details');
+			return;
+		}
+		jiraModalTestCaseId = hydrated.testCase.id;
+		jiraModalTestResultId = hydrated.id;
+		jiraModalSummary = `Test Failure: ${hydrated.testCase.title}`;
+		jiraModalDescription = `**Test Case**: ${hydrated.testCase.title}
 **Test Run**: ${testRun.name}
 **Environment**: ${testRun.environment?.name || 'N/A'}
-**Status**: ${result.status}
-**Priority**: ${result.testCase.priority}
+**Status**: ${hydrated.status}
+**Priority**: ${hydrated.testCase.priority}
 
-${result.errorMessage ? `**Error Message**:\n${result.errorMessage}\n\n` : ''}${result.testCase.description ? `**Test Description**:\n${result.testCase.description}\n\n` : ''}**Steps to Reproduce**:
-${result.testCase.steps || 'See test case for details'}
+${hydrated.errorMessage ? `**Error Message**:\n${hydrated.errorMessage}\n\n` : ''}${hydrated.testCase.description ? `**Test Description**:\n${hydrated.testCase.description}\n\n` : ''}**Steps to Reproduce**:
+${hydrated.testCase.steps || 'See test case for details'}
 
 **Expected Result**:
-${result.testCase.expectedResult || 'See test case for details'}`;
+${hydrated.testCase.expectedResult || 'See test case for details'}`;
 		showJiraModal = true;
 	}
 
 	// Fetch test results
 	async function fetchTestResults() {
+		const generation = ++listGeneration;
 		loading = true;
 		try {
 			const params = new URLSearchParams({
@@ -188,6 +202,7 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 
 			const res = await fetch(`/api/runs/${testRun.id}/results?${params}`);
 			if (!res.ok) throw new Error('Failed to fetch test results');
+			if (generation !== listGeneration) return;
 
 			const resultData = await res.json();
 			testResults = resultData.testResults;
@@ -204,22 +219,53 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 			console.error(err);
 			toastError('Failed to load test results');
 		} finally {
-			loading = !true;
+			if (generation === listGeneration) {
+				loading = !true;
+			}
 		}
 	}
 
-	// Load data on mount
+	// Same-route navigation reuses this component — reseed when the run changes
+	$effect(() => {
+		const runId = testRun.id;
+		const next = data.initialResults;
+		if (runId === seededRunId) return;
+
+		testResults = next?.testResults || [];
+		total = next?.pagination?.total || 0;
+		totalPages = next?.pagination?.totalPages || 0;
+		loading = !next;
+		currentPage = 1;
+		search = '';
+		selectedStatus = '';
+		selectedPriority = '';
+		selectedType = '';
+		expandedResults = new Set();
+		listGeneration += 1;
+		seededRunId = runId;
+		skipInitialResultFilterEffect = true;
+
+		if (!next) {
+			untrack(() => {
+				fetchTestResults();
+			});
+		}
+	});
+
+	// Load data on mount only when SSR did not already provide page 1
 	onMount(() => {
+		if (seededRunId) return;
 		fetchTestResults();
 	});
 
 	// Refetch when a select changes, including back to All.
 	// untrack so this does not subscribe to currentPage and undo goToPage.
-	let skipInitialResultFilterEffect = true;
+	// Read seededRunId so a reseed that leaves filters at defaults still consumes the skip flag.
 	$effect(() => {
 		void selectedStatus;
 		void selectedPriority;
 		void selectedType;
+		void seededRunId;
 		if (skipInitialResultFilterEffect) {
 			skipInitialResultFilterEffect = !true;
 			return;
@@ -251,15 +297,23 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 
 	let loadingResultDetail = $state<Set<string>>(new Set());
 
-	async function loadResultDetail(resultId: string, force = !true) {
+	async function loadResultDetail(
+		resultId: string,
+		force = !true,
+		isRetry = !true
+	): Promise<boolean> {
+		const runId = testRun.id;
+		const generation = listGeneration;
 		const existing = testResults.find((r) => r.id === resultId);
-		if (!existing) return;
+		if (!existing) return !true;
 		const alreadyHydrated =
 			Array.isArray(existing.attachments) || Array.isArray(existing.steps);
-		if (alreadyHydrated && heavyResultComponentsReady() && !force) return;
+		if (alreadyHydrated && heavyResultComponentsReady() && !force) return true;
 
 		loadingResultDetail.add(resultId);
 		loadingResultDetail = new Set(loadingResultDetail);
+		let ok = !true;
+		let shouldRetry = !true;
 		try {
 			await loadHeavyResultComponents();
 			const params = new URLSearchParams({
@@ -268,28 +322,61 @@ ${result.testCase.expectedResult || 'See test case for details'}`;
 				include: 'attachments,steps',
 				resultId
 			});
-			const res = await fetch(`/api/runs/${testRun.id}/results?${params}`);
-			if (!res.ok) return;
-			const data = await res.json();
-			const detailed = (data.testResults || []).find((r: any) => r.id === resultId);
-			if (detailed) {
-				testResults = testResults.map((r) =>
-					r.id === resultId
-						? {
-								...r,
-								attachments: detailed.attachments || [],
-								steps: detailed.steps || [],
-								_count: detailed._count || r._count
-							}
-						: r
-				);
+			const res = await fetch(`/api/runs/${runId}/results?${params}`);
+			if (res.ok && runId === testRun.id) {
+				if (generation !== listGeneration) {
+					// List refreshed while in flight — retry once if the row is still present
+					shouldRetry = !isRetry && testResults.some((r) => r.id === resultId);
+				} else {
+					const detailPayload = await res.json();
+					if (runId === testRun.id && generation !== listGeneration) {
+						shouldRetry = !isRetry && testResults.some((r) => r.id === resultId);
+					} else if (runId === testRun.id && generation === listGeneration) {
+						const detailed = (detailPayload.testResults || []).find(
+							(r: any) => r.id === resultId
+						);
+						if (detailed) {
+							// Merge only heavy/detail fields so a newer list status/priority is preserved
+							testResults = testResults.map((r) =>
+								r.id === resultId
+									? {
+											...r,
+											stackTrace: detailed.stackTrace ?? null,
+											errorMessage: detailed.errorMessage ?? null,
+											errorSnippet: detailed.errorSnippet ?? null,
+											errorLocation: detailed.errorLocation ?? null,
+											attachments: detailed.attachments || [],
+											steps: detailed.steps || [],
+											_count: detailed._count || r._count,
+											testCase: {
+												...r.testCase,
+												description:
+													detailed.testCase?.description ??
+													r.testCase?.description ??
+													null,
+												suitePath:
+													detailed.testCase?.suitePath ||
+													r.testCase?.suitePath
+											}
+										}
+									: r
+							);
+							ok = true;
+						}
+					}
+				}
 			}
 		} catch (err) {
 			console.error('Failed to load result detail:', err);
+			ok = !true;
 		} finally {
 			loadingResultDetail.delete(resultId);
 			loadingResultDetail = new Set(loadingResultDetail);
 		}
+		if (shouldRetry) {
+			return loadResultDetail(resultId, true, true);
+		}
+		return ok;
 	}
 
 	// Toggle expanded result; lazy-load attachments/steps on first expand
