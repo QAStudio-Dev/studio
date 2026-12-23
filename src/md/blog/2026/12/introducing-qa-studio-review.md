@@ -64,7 +64,7 @@ secrets:
 
 ### Repo learnings that stay in the repo
 
-Opt into `.qastudio/learnings/` markdown notes on the **consumer** repo. They are injected into future analyze prompts (path-matched when possible). After merge, optional follow-up PRs keep that memory in git — not cloud training, not a remote memory service.
+Opt into `.qastudio/learnings/` markdown notes on the **consumer** repo. They are injected into future analyze prompts (path-matched when possible). After merge, optional follow-up PRs keep that memory in git — not cloud training, not a remote memory service. Add `.qastudio/` to Prettier, review, and deploy ignore files so those learnings PRs do not rewrite machine-written notes, spend review tokens, or start deployments. Setup details are in the [Review README](https://github.com/QAStudio-Dev/review/blob/main/README.md#repo-learnings-opt-in).
 
 ### Incremental PR memory
 
