@@ -95,7 +95,7 @@ Drafts, Dependabot, and fork PRs skip automatic review. Leave the check optional
 
 ## Built for teams that care about the trust boundary
 
-QA Studio Review is MIT-licensed, ships with evals you can extend, and keeps policy under your control via optional `.qastudio/review.yml` (ignore paths, guidance, severity, comment caps). Svelte and SvelteKit paths get built-in framework notes out of the box. File-tool reads are sent to the chosen provider with the rest of the review input. Read the [trust model](https://github.com/QAStudio-Dev/review/blob/main/SECURITY.md) before enabling secrets.
+QA Studio Review is MIT-licensed, ships with evals you can extend, and keeps policy under your control via optional `.qastudio/review.yml` (ignore paths, guidance, severity, comment caps). Those ignore paths skip files in the diff. They do not block the read-only file tools, and ignore patterns are not secret detection. Svelte and SvelteKit paths get built-in framework notes out of the box. File-tool reads are sent to the chosen provider with the rest of the review input. Read the [trust model](https://github.com/QAStudio-Dev/review/blob/main/SECURITY.md) before enabling secrets.
 
 If a comment is noisy or a bug was missed, turn it into a sanitized eval case and open a PR. That is how the reviewer improves — in the open, in your fork of the story if you want.
 
