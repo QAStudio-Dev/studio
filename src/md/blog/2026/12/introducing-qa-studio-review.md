@@ -1,7 +1,7 @@
 ---
 title: Introducing QA Studio Review - Open-Source PR Review. Your Agent. Your Keys.
 date: 2026-12-16T10:00:00.000Z
-description: Advisory pull request reviews in GitHub Actions with your coding agent and API key. No GitHub App, QA Studio account, or hosted reviewer service.
+description: Action reviews in GitHub Actions can inspect unchanged related files through read-only tools. Your coding agent and API key. No GitHub App or hosted reviewer service.
 cover: ''
 category: Product Updates
 tags:
@@ -70,6 +70,10 @@ Opt into `.qastudio/learnings/` markdown notes on the **consumer** repo. They ar
 
 A later push reloads prior findings and re-analyzes the delta since the last reviewed head. Still-open findings carry forward; fixed ones drop. Rebases that lose the prior SHA fall back to a full `base...head` review.
 
+### Cross-file review
+
+Action reviews can inspect unchanged callers, callees, and the rest of a changed file through three parent-mediated read-only tools: `read_file`, `list_dir`, and `search`. Those tools read the reviewed repository at the pinned base and head SHAs. The model process still never receives the GitHub token, a checkout, shell access, or write tools. Findings still anchor to changed lines. Callers on `@v0` pick this up automatically — no new workflow input or permission. Local CLI reviews stay on the diff.
+
 ### Local CLI + agent-ready setup
 
 Preview diffs offline with `qa-review`, or paste the setup prompt into Cursor / Claude Code / Codex / Grok Build and let an agent open the workflow PR for you. Humans still own secrets — never paste API keys into chat.
@@ -91,7 +95,7 @@ Drafts, Dependabot, and fork PRs skip automatic review. Leave the check optional
 
 ## Built for teams that care about the trust boundary
 
-QA Studio Review is MIT-licensed, ships with evals you can extend, and keeps policy under your control via optional `.qastudio/review.yml` (ignore paths, guidance, severity, comment caps). Svelte and SvelteKit paths get built-in framework notes out of the box.
+QA Studio Review is MIT-licensed, ships with evals you can extend, and keeps policy under your control via optional `.qastudio/review.yml` (ignore paths, guidance, severity, comment caps). Svelte and SvelteKit paths get built-in framework notes out of the box. File-tool reads are sent to the chosen provider with the rest of the review input. Read the [trust model](https://github.com/QAStudio-Dev/review/blob/main/SECURITY.md) before enabling secrets.
 
 If a comment is noisy or a bug was missed, turn it into a sanitized eval case and open a PR. That is how the reviewer improves — in the open, in your fork of the story if you want.
 
