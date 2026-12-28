@@ -151,10 +151,14 @@
 				</div>
 
 				<p class="animate-fade-in animation-delay-200 text-sm text-qa-copy">
-					<a href="/blog/introducing-qa-studio-review" class="qa-link"
-						>New: QA Studio Review</a
+					<a
+						href="https://review.qastudio.dev"
+						class="qa-link"
+						target="_blank"
+						rel="noopener noreferrer">New: QA Studio Review</a
 					>
 					— open-source PR review with your agent and your keys.
+					<a href="/blog/introducing-qa-studio-review" class="qa-link">Launch notes</a>
 				</p>
 			</div>
 
