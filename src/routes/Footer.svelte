@@ -19,6 +19,7 @@
 			title: 'Resources',
 			links: [
 				{ label: 'Blog', href: '/blog' },
+				{ label: 'Review docs', href: 'https://review.qastudio.dev', external: true },
 				{ label: 'GitHub', href: 'https://github.com/QAStudio-Dev/studio', external: true },
 				{ label: 'Community', href: 'https://discord.gg/rw3UfdB9pN', external: true },
 				{ label: 'RSS Feed', href: '/rss.xml' }

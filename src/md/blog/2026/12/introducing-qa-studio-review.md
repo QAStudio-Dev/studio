@@ -64,7 +64,7 @@ secrets:
 
 ### Repo learnings that stay in the repo
 
-Opt into `.qastudio/learnings/` markdown notes on the **consumer** repo. They are injected into future analyze prompts (path-matched when possible). After merge, optional follow-up PRs keep that memory in git — not cloud training, not a remote memory service. Add `.qastudio/` to Prettier and deploy ignore files, and add `.qastudio/learnings/**` to this reviewer's `ignore` list in `.qastudio/review.yml`, so those learnings PRs do not rewrite machine-written notes, spend review tokens, or start deployments. Other review bots need their own path filters. Coding agents should still read the active notes whose paths match the files they are changing; those notes record issues caught in earlier PR reviews. Setup details are in the [Review README](https://github.com/QAStudio-Dev/review/blob/main/README.md#repo-learnings-opt-in).
+Opt into `.qastudio/learnings/` markdown notes on the **consumer** repo. They are injected into future analyze prompts (path-matched when possible). After merge, optional follow-up PRs keep that memory in git — not cloud training, not a remote memory service. Add `.qastudio/` to Prettier and deploy ignore files, and add `.qastudio/learnings/**` to this reviewer's `ignore` list in `.qastudio/review.yml`, so those learnings PRs do not rewrite machine-written notes, spend review tokens, or start deployments. Other review bots need their own path filters. Coding agents should still read the active notes whose paths match the files they are changing; those notes record issues caught in earlier PR reviews. Setup details are in the [repo learnings docs](https://review.qastudio.dev/learnings).
 
 ### Incremental PR memory
 
@@ -80,7 +80,7 @@ Preview diffs offline with `qa-review`, or paste the setup prompt into Cursor / 
 
 ## Get started in minutes
 
-1. Open the target repo in your coding agent and paste the prompt from [`docs/setup-prompt.md`](https://github.com/QAStudio-Dev/review/blob/main/docs/setup-prompt.md), **or** copy [`examples/review.yml`](https://github.com/QAStudio-Dev/review/blob/main/examples/review.yml) by hand.
+1. Open the target repo in your coding agent and paste the prompt from the [agent setup prompt](https://review.qastudio.dev/setup-prompt), **or** copy [`examples/review.yml`](https://github.com/QAStudio-Dev/review/blob/main/examples/review.yml) by hand. Full setup: [review.qastudio.dev/setup](https://review.qastudio.dev/setup).
 2. Add one Actions secret for your chosen agent.
 3. Merge the workflow to the **default** branch.
 4. Open a non-draft same-repo PR and watch **Actions → PR review**.
@@ -95,15 +95,17 @@ Drafts, Dependabot, and fork PRs skip automatic review. Leave the check optional
 
 ## Built for teams that care about the trust boundary
 
-QA Studio Review is MIT-licensed, ships with evals you can extend, and keeps policy under your control via optional `.qastudio/review.yml` (ignore paths, guidance, severity, comment caps). Those ignore paths skip files in the diff. They do not block the read-only file tools, and ignore patterns are not secret detection. Svelte and SvelteKit paths get built-in framework notes out of the box. File-tool reads are sent to the chosen provider with the rest of the review input. Read the [trust model](https://github.com/QAStudio-Dev/review/blob/main/SECURITY.md) before enabling secrets.
+QA Studio Review is MIT-licensed, ships with evals you can extend, and keeps policy under your control via optional `.qastudio/review.yml` (ignore paths, guidance, severity, comment caps). Those ignore paths skip files in the diff. They do not block the read-only file tools, and ignore patterns are not secret detection. Svelte and SvelteKit paths get built-in framework notes out of the box. File-tool reads are sent to the chosen provider with the rest of the review input. Read the [trust model](https://review.qastudio.dev/trust) before enabling secrets.
 
 If a comment is noisy or a bug was missed, turn it into a sanitized eval case and open a PR. That is how the reviewer improves — in the open, in your fork of the story if you want.
 
 ## Links
 
+- **Docs**: [review.qastudio.dev](https://review.qastudio.dev)
+- **Setup**: [review.qastudio.dev/setup](https://review.qastudio.dev/setup)
 - **GitHub Repository**: [github.com/QAStudio-Dev/review](https://github.com/QAStudio-Dev/review)
 - **Releases**: [github.com/QAStudio-Dev/review/releases](https://github.com/QAStudio-Dev/review/releases)
-- **Security / trust model**: [SECURITY.md](https://github.com/QAStudio-Dev/review/blob/main/SECURITY.md)
+- **Security / trust model**: [review.qastudio.dev/trust](https://review.qastudio.dev/trust)
 - **QA Studio**: [Home](/)
 - **Discord**: [Join our community](https://discord.gg/rw3UfdB9pN)
 
